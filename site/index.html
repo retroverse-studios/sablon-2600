@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<!-- Written by tools/soon.py in github.com/retroverse-studios/fortune-machines -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SABLON: a geomancy toy for the Atari 2600</title>
+<meta name="description" content="Tap some marks in the sand without counting them. Odd makes one dot and even makes two. Four rows of dots make a figure.">
+<meta property="og:title" content="SABLON for the Atari 2600">
+<meta property="og:description" content="Tap some marks in the sand without counting them. Odd makes one dot and even makes two. Four rows of dots make a figure.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sablon-2600.retroverse.studio/">
+<meta property="og:image" content="https://sablon-2600.retroverse.studio/img/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://sablon-2600.retroverse.studio/">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body style="--light: #f0c896; --dark: #41241a">
+<header>
+  <div class="words">
+    <p class="kind">A geomancy toy for the Atari 2600</p>
+    <h1>SABLON</h1>
+    <p class="line">Tap some marks in the sand without counting them. Odd makes one dot and even makes two. Four rows of dots make a figure.</p>
+    <p class="state">There is a plan and no cartridge yet. The figures adding themselves up come first.</p>
+    <p class="act"><button class="go" id="lift" type="button" aria-pressed="false">Lift the sheet</button><a href="https://github.com/retroverse-studios/sablon-2600/blob/main/JOURNAL.md">Watch it being made</a></p>
+  </div>
+  <div class="stand" id="stand"><img class="under" src="img/sablon.webp" width="520" height="1090" alt="Painting: an old penny arcade machine, lit from inside"><img class="sheet" src="img/sheet.webp" width="520" height="1090" alt=""></div>
+</header>
+<main>
+  <section class="about">
+    <div><h2>Down to one</h2><p>You make four figures. The rest are worked out from them, by adding, until one is left. It is called the Judge.</p></div>
+    <div><h2>Odd and even</h2><p>That is all the arithmetic there is, and a computer is made of it. Four figures make 65,536 different charts.</p></div>
+    <div><h2>The sums are real</h2><p>They can be checked on paper. The meanings belong to the tradition.</p></div>
+  </section>
+  <section class="kin">
+    <h2>The Fortune Machines</h2>
+    <p>SABLON is one of eight, and three can be played from start to finish. They stand together in <a href="https://fortune.retroverse.studio/">the arcade</a>.</p>
+    <ul>
+      <li><a href="https://numeron-2600.retroverse.studio/"><img src="img/kin-numeron.webp" width="150" height="314" alt="" loading="lazy">NUMERON<span>Numbers</span></a></li>
+      <li><a href="https://astron-2600.retroverse.studio/"><img src="img/kin-astron.webp" width="150" height="314" alt="" loading="lazy">ASTRON<span>The sky</span></a></li>
+      <li><a href="https://arcanon-2600.retroverse.studio/"><img src="img/kin-arcanon.webp" width="150" height="314" alt="" loading="lazy">ARCANON<span>Tarot cards</span></a></li>
+      <li><a href="https://hexon-2600.retroverse.studio/"><img src="img/kin-hexon.webp" width="150" height="314" alt="" loading="lazy">HEXON<span>The I Ching</span></a></li>
+      <li><a href="https://esperon-2600.retroverse.studio/"><img src="img/kin-esperon.webp" width="150" height="314" alt="" loading="lazy">ESPERON<span>Lenormand cards</span></a></li>
+      <li><a href="https://runon-2600.retroverse.studio/"><img src="img/kin-runon.webp" width="150" height="314" alt="" loading="lazy">RUNON<span>Runes</span></a></li>
+      <li><a href="https://bioron-2600.retroverse.studio/"><img src="img/kin-bioron.webp" width="150" height="314" alt="" loading="lazy">BIORON<span>Biorhythms</span></a></li>
+    </ul>
+  </section>
+</main>
+<footer>
+  <p>It is for fun. There is no scientific evidence that it tells you anything, and nothing here predicts anything.</p>
+  <p>SABLON is Michael Borck’s idea, made with the help of generative AI models, the paintings here included. <a href="https://github.com/retroverse-studios/sablon-2600/blob/main/AI-USE.md">How AI was used</a> says which parts. It is free, and <a href="https://github.com/retroverse-studios/sablon-2600">the code is open</a>.</p>
+  <p>From <a href="https://2600.retroverse.studio/">RetroVerse 2600</a>. Not made or endorsed by Atari.</p>
+</footer>
+<script src="sheet.js"></script>
+</body>
+</html>
