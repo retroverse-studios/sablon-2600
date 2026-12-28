@@ -16,9 +16,10 @@ def square(x):
 
 
 SAY = {
-    "TITLE": ("SABLON", "FIRE: MAKE YOUR MARKS"),
     "ASK": ("ASK A YES OR NO QUESTION", "FIRE: POKE SOME MARKS"),
+    "WAKE": ("ASK A YES OR NO QUESTION", "FIRE: WAKE THE JERBOA"),     # after ASK: the same, if the jerboa is to do it
     "POKE": ("FIRE: POKE SOME MARKS", "STOP, AND THE ROW ENDS"),
+    "WOKEN": ("THE JERBOA HAS IT NOW.", "NOBODY IS COUNTING."),       # and after POKE
     "SAND": ("YOUR FOUR FIGURES", "FIRE: STOP AND LOOK"),
     "STACK": ("STACK THE RED ROWS", "THE RIGHT ONE ON TOP"),       # a Daughter: the same row of all four Mothers
     "STACK1": ("STACK THE YELLOW ROWS", "THE RIGHT ONE ON TOP"),
@@ -157,8 +158,11 @@ def main(out):
             f.write(f"Sum{half}\n        .byte " + ",".join(f"{mark}(Said+{more + 24 * n})" for n in range(3)) + "\n")
             f.write(f"Ans{half}\n        .byte " + ",".join(f"{mark}(Said+{ans + 24 * n})" for n in range(9)) + "\n")
     with open(os.path.join(out, "sandtab.inc"), "w") as f:
-        f.write(f"SdPoke = Said+{48 * list(SAY).index('POKE')}\n")
         f.write("; made by tools/data.py. Do not edit. The sand's own copies.\n")
+        told = [48 * list(SAY).index(k) for k in ("POKE", "WOKEN")]         # the upper lines, and then the lower ones
+        for half, mark in (("Lo", "<"), ("Hi", ">")):
+            f.write(f"SdTell{half}\n        .byte " + ",".join(f"{mark}(Said+{n + d})" for d in (0, 24) for n in told) + "\n")
+        f.write("SdTellInk\n" + row(ink(SAY[k][0]) for k in ("POKE", "WOKEN")))
         f.write("SdBit\n" + row(square(x)[0] for x in range(40)) + "SdByte\n" + row(square(x)[1] for x in range(40)))
         f.write("SdBottom\n" + row(S.bottom(lv, r) for lv in range(4) for r in range(4)))
         for half, mark in (("Lo", "<"), ("Hi", ">")):

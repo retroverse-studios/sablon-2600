@@ -99,18 +99,18 @@ QrNeed  .byte 34, 34, 30, 14, 24           ; turns of the timer, for each qstep
 .lo     .byte <(QrCopy-1), <(QrCopy-1), <(QrDigits-1), <(QrBits-1), <(QrByte-1)
 .hi     .byte >(QrCopy-1), >(QrCopy-1), >(QrDigits-1), >(QrBits-1), >(QrByte-1)
 
-; Fire: back to the end of the reading. RESET: a new question. GaInit goes to the state it finds.
+; Fire: back to the end of the reading, because GaInit goes to the state it finds. RESET: the title.
         SUBROUTINE
 QrInput lda btnNew
         beq .out
         and #$01
         bne .title
         lda #S_END
-        dc.b $2C                ; skip the next two bytes
-.title  lda #S_POKE
         sta state
-        lda #ROOM_MENU
-        sta nextroom
+        lda #ROOM_GAME
+        bne .to                 ; always
+.title  lda #ROOM_MENU
+.to     sta nextroom
 .out    rts
 
 ; ---------------------------------------------------------------- the pieces

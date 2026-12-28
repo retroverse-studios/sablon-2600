@@ -16,7 +16,15 @@ $(GEN)/shield.inc: tools/data.py tools/shield.py tools/font.py tools/ink.py tool
 	@mkdir -p $(GEN)
 	python3 tools/data.py $(GEN)
 
-$(ROM): $(SRC) $(GEN)/font.inc $(GEN)/shield.inc
+$(GEN)/title_say.inc: tools/title.py tools/data.py tools/font.py tools/ink.py
+	@mkdir -p $(GEN)
+	python3 tools/title.py $(GEN)
+
+$(GEN)/how_pic.inc: tools/how.py tools/font.py tools/qr.py words/how.txt
+	@mkdir -p $(GEN)
+	python3 tools/how.py $@
+
+$(ROM): $(SRC) $(GEN)/font.inc $(GEN)/shield.inc $(GEN)/title_say.inc $(GEN)/how_pic.inc
 	dasm src/main.asm -Isrc -I$(KIT)/src -I$(GEN) -I$(DASM_INC) -f3 -v0 -o$@ -lbuild/sablon.lst -sbuild/sablon.sym
 	@size=$$(wc -c < $@); if [ $$size -ne 32768 ]; then echo "FAIL: ROM is $$size bytes, not 32768"; exit 1; fi
 
@@ -28,6 +36,8 @@ test: $(ROM) site/report/data.js
 	python3 $(KIT)/tools/vendor.py --check .
 	python3 tests/test_shield.py
 	node tests/test_report.mjs
+	python3 tests/test_title.py
+	python3 tests/test_how.py
 	python3 tests/test_game.py
 
 clean:

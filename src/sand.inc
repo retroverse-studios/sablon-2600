@@ -2,7 +2,8 @@
 ;
 ; Sixteen rows, four for each figure. Every tap of fire is a mark, from right to left, and a row ends when the
 ; tapping stops. Then the marks are joined in twos: if one is left over the number was odd. Nothing but
-; the number of marks decides. The stick to the right has the console do the tapping.
+; the number of marks decides. The stick to the right has the console do the tapping, and so has the jerboa,
+; once fire has woken it.
 
 marks   = goesx                 ; nothing slides while there is sand, so four bytes are free
 idle    = goesx+1               ; frames since the last tap
@@ -20,7 +21,12 @@ SandWork
         jmp Beats
 .taps   bit joy
         bmi .right
-        lda joyNew
+        lda helper              ; the jerboa goes on by itself after the first mark
+        beq .you
+        lda row
+        ora marks
+        bne .right
+.you    lda joyNew
         and #$20                ; down ends the row at once
         beq .up
         lda marks
@@ -28,8 +34,8 @@ SandWork
         jmp RowEnd
 .up     asl tap
         bcs Poke
-        lda marks               ; an empty row waits for ever
-        beq .r
+        lda marks
+        beq .empty
         lda btn
         bmi .hold
         inc idle
@@ -38,6 +44,16 @@ SandWork
         bcc .r
         jmp RowEnd
 .r      rts
+.empty  lda row                 ; an empty row waits, but the first of all goes back to the title after two minutes
+        ora frame
+        bne .r
+        inc idle
+        lda idle
+        cmp #28
+        bne .r
+        lda #ROOM_MENU
+        sta nextroom
+        rts
 .hold   lda #0
         sta idle
         rts
@@ -58,15 +74,16 @@ SandWork
 Poke    lda row                 ; the first of all: how a row ends, instead of the question
         ora marks
         bne .told
-        lda #<SdPoke
+        ldx helper
+        lda SdTellLo,x
         sta one
-        lda #>SdPoke
+        lda SdTellHi,x
         sta one+1
-        lda #<[SdPoke+24]
+        lda SdTellLo+2,x
         sta two
-        lda #>[SdPoke+24]
+        lda SdTellHi+2,x
         sta two+1
-        lda #$1C
+        lda SdTellInk,x
         sta ink+1
         lda #$0E
         sta ink
@@ -183,9 +200,11 @@ Join    jsr None
         sta whalf
 .words  ldx #8
 ; falls through
-Hurry   lda joy                 ; the stick is to the right: on to beat X
+Hurry   lda helper              ; the stick is to the right, or the jerboa has it: on to beat X
+        bne .skip
+        lda joy
         bpl .r
-        stx beat
+.skip   stx beat
 .r      rts
 
 ; Count: what is left over, one dot or two, on the left; and the figure has another row.

@@ -1,0 +1,13 @@
+# The page behind DOWN on the title. A blank line ends a part: its first line is the heading.
+# All the Fortune Machines have the same three headings, in the same colours.
+WHAT YOU DO
+THINK OF A QUESTION. POKE
+SIXTEEN ROWS OF MARKS.
+
+WHAT IT DOES
+ODD IS ONE DOT, EVEN IS
+TWO. IT ADDS THEM UP.
+
+WHAT IT IS FOR
+A YES, A NO OR A MAYBE,
+FOR YOU TO ARGUE WITH.

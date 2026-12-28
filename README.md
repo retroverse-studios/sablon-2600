@@ -4,7 +4,7 @@ A geomancy toy for the Atari 2600. Tap some marks in the sand without counting t
 
 **[Its page](https://sablon-2600.retroverse.studio/)**, where the machine is still under a dust sheet.
 
-**Status, 2026-12-29:** it can be built and played, from the sand to a whole reading. You poke sixteen rows of marks in the sand, and the console makes four figures of them, makes four more by stacking their rows, adds them up in pairs shows the Judge and reads it. A QR code takes the reading to a phone. The title screen, the page about how it works and the manual are still to come. See the [brief](BRIEF.md) for the plan and the [journal](JOURNAL.md) for how it goes.
+**Status, 2026-12-29:** it can be built and played, from the title to a whole reading. You poke sixteen rows of marks in the sand, and the console makes four figures of them, makes four more by stacking their rows, adds them up in pairs, shows the Judge and reads it. A QR code takes the reading to a phone. The manual is next, so the code for it, behind the page about how it works, opens nothing yet. See the [brief](BRIEF.md) for the plan and the [journal](JOURNAL.md) for how it goes.
 
 ## Building it
 
@@ -14,10 +14,11 @@ A geomancy toy for the Atari 2600. Tap some marks in the sand without counting t
 
 In Stella the space bar is fire, and the arrow keys are the stick.
 
-- **In the sand.** Tap fire to poke marks. Stop, and the row ends by itself after three quarters of a second, or at once if you push the stick down. Hold the stick to the right to have the console do the poking.
+- **On the title.** Left and right choose who pokes the sand, you or the jerboa. Down is a page about how it works. Fire begins.
+- **In the sand.** Tap fire to poke marks. Stop, and the row ends by itself after three quarters of a second, or at once if you push the stick down. Hold the stick to the right to have the console do the poking. If you chose the jerboa, one tap wakes it and it does the rest.
 - **In the chart.** Fire stops it, and starts it again. The stick to the left goes back a step and to the right goes on a step, with the sum in words and white dots on the two rows it was made from. Hold it to go quickly. From the Judge, the stick to the left goes back into the sums.
 - **The reading.** At the Judge, fire turns to the reading, a page for each of four figures, and fire or the stick to the right turns the pages. To the left turns back, as far as the chart. The last page has all of it, and an answer to your question.
-- **What next?** Left and right choose: send it to a phone, read it again, look at the sums, or ask a new question. RESET asks a new one at any time: F2 in Stella (Fn+F2 on a Mac laptop).
+- **What next?** Left and right choose: send it to a phone, read it again, look at the sums, or ask a new question. RESET goes back to the title at any time: F2 in Stella (Fn+F2 on a Mac laptop).
 
 ## The reading
 

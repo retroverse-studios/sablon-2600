@@ -115,6 +115,7 @@ ShGive  sta WSYNC
 ; falls through
 ; The two lines of words, each in a colour of its own, from ink. It is the kit's own loop, without the cursor,
 ; and ESPERON's. Between the two is a blank row, and the colour changes there.
+TwoLines
         lda #RAM_PIC
         sta $3E
         ldx #2
@@ -282,7 +283,7 @@ FarSand lda #SL_SAND
 FarRead lda #SL_READ
 .far    jsr InSlice
         jsr $F000
-        lda #SL_MENU
+        lda #SL_GAME
         beq InSlice             ; always
 
 ; The QR code's: what must run while its bank of RAM is in the window, or another slice. HEXON's.

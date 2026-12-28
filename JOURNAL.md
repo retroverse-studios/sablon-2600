@@ -45,3 +45,10 @@
 - **Why the first figure?** Also his question. It stands for whoever is asking. Some readers add another one, picked for what the question is about, so the rule is a custom and not arithmetic.
 - **Marks on paper** can go in on the report page: which of the sixteen rows were odd.
 - The new page for the sum appeared too soon and would not go away, because it read a number that the sliding dots had left behind. A first try missed it by luck. A picture of the screen did not.
+
+**A jerboa, 2026-12-29.** Michael said to go ahead with the title picture and the page about how it works. The cabinet has a crescent moon over a tray of sand, so the title has the moon and the sand, and somebody to poke it: a jerboa, a desert mouse that hops on two long legs. It sits beside one figure in the sand, two marks, one, one and two. It blinks, looks round, and puts its tail down on the sand.
+
+- The first picture had green sand, and the marks were lost among the ripples. The sand is brown now and smooth where the marks are. The eye vanished on the screen, where only every other line of a strip is lit, so it is twice the size.
+- The other machines have a choice on the title, so this one has too: poke the sand yourself, or let the jerboa do it. It waits for you to think of a question first. One tap wakes it.
+- Down is how it works, on one page, as on the others, and a code for the manual behind it. The manual is not written yet, so the code has nowhere to go.
+- The first screen used to be a chart that anybody walking past could watch. That is gone. RESET goes to the title now, and so does two minutes of nobody poking anything.

@@ -20,7 +20,7 @@ from font import G, uncells      # noqa: E402
 
 ROM, SYM = (os.path.join(ROOT, "build", "sablon." + e) for e in ("bin", "sym"))
 GLYPH = {tuple(rows): ch for ch, rows in G.items()}
-CLEAN, TITLE, POKE, SAND, RUN, JUDGE, READ, ALL, END = range(9)
+CLEAN, _, POKE, SAND, RUN, JUDGE, READ, ALL, END = range(9)
 TURNS, STEPS = 8, 36
 bits = lambda v: tuple(v >> (3 - r) & 1 for r in range(4))
 
@@ -148,6 +148,14 @@ class Game(Lab):
     def settled(self):
         return not (self.z("whalf") or self.z("qn") or self.z("land") or self.z("moving"))
 
+    def begin(self, jerboa=0):
+        """From the title into the sand"""
+        self.until(lambda: self.z("room") == 0 and not self.z("clearing") and self.z("tlight") == self.sym["TI_ZONES"])
+        if self.z("helper") != jerboa:
+            self.press("R")
+        self.press(fire=True)
+        self.until(lambda: self.z("state") == POKE and self.z("room") == 3 and not self.z("clearing"))
+
     def said(self, rows=(67, 74)):
         lit = self.picture()
         out = []
@@ -212,7 +220,7 @@ class Game(Lab):
 
     def ending(self, bad, want, choice):
         """The chart again, and what next"""
-        self.until(lambda: self.z("state") == END and not self.z("room") and not self.z("clearing"))
+        self.until(lambda: self.z("state") == END and self.z("room") == 3 and not self.z("clearing"))
         self.check(bad, want, STEPS, saying=data.SAY[["SEND", "AGAIN", "SUMS", "NEW"][choice]])
 
     def phone(self, bad, want):
@@ -323,14 +331,11 @@ COVER = covering()
 
 def play(seed):
     """Two charts. In the first the marks are chosen, and the chart is watched or stepped through; in the second
-    the stick is held to the right for all of it."""
+    the stick is held to the right for all of it, or the jerboa pokes the sand."""
     rng, g, bad = random.Random(seed), Game(ROM, SYM), []
     judge = sorted(k for k in S.judges())[seed]
-    g.until(lambda: g.z("state") == TITLE)
-    g.until(g.settled)
-    g.check(bad, S.chart([bits(v) for v in g.figs()[:4]]), STEPS, saying=data.SAY["TITLE"])
     g.frames(rng.randint(1, 260))
-    g.press(fire=True)
+    g.begin()
     mothers = mothers_for(S.NAMES[judge], rng)
     want = S.chart(mothers)
     poke(g, rng, bad, mothers)
@@ -378,7 +383,7 @@ def play(seed):
     g.press(fire=True)
     g.phone(bad, want)
     if seed % 4 == 1:
-        g.press(reset=True)                 # from the code, a new question
+        g.press(reset=True)                 # from the code, the title
     else:
         g.press(fire=True)
         g.ending(bad, want, 0)
@@ -404,9 +409,21 @@ def play(seed):
             g.press("L")
             g.ending(bad, want, 3)
             g.press(fire=True)
-    g.until(lambda: g.z("state") == POKE)
-    for _ in range(1200):
-        g.frame("R")
+    jerboa = seed % 4 < 2                   # after RESET. A new question comes straight here, and the choice is what it was
+    if seed % 4 != 3:
+        g.begin(jerboa)
+    g.until(lambda: g.z("state") == POKE and not g.z("beat"))
+    if jerboa:
+        g.until(g.settled)
+        if g.said() != data.SAY["WAKE"]:
+            bad.append(f"the jerboa: {g.said()}")
+        g.press(fire=True)
+        g.until(lambda: g.z("row") == 1)
+        g.until(g.settled)
+        if g.said()[0] != data.SAY["WOKEN"][0]:
+            bad.append(f"the jerboa, woken: {g.said()}")
+    for _ in range(4000):
+        g.frame("" if jerboa else "R")
         if g.z("state") == JUDGE:
             break
     second = S.chart([bits(v) for v in g.figs()[:4]])

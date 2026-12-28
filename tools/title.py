@@ -1,0 +1,151 @@
+"""The title screen: a jerboa on a dune at night, beside the marks it has just made.
+
+    python3 tools/title.py OUTDIR               the pictures, their colours and the words, for src/title.inc
+    python3 tools/title.py OUT.png [SCALE]      a look at every picture, in its colours
+
+96 dots by 63 rows, and then the kit's two lines of words. Every three rows have a colour, HUE.
+The drawing is smooth shapes, eight times too big and then made smaller, with the fine points put in dot by dot.
+"""
+import math, os, sys
+
+from PIL import Image, ImageDraw
+
+W, H, ASPECT, BIG = 96, 63, 1.17, 8             # a dot is narrower than a row is high
+JX = 60                                         # the middle of the jerboa
+
+
+def dune(x):
+    """The row where the sand begins"""
+    return 48.7 - 1.2 * math.exp(-((x - 60) / 20) ** 2) + 0.9 * math.sin(x / 13)
+
+
+def draw(eyes="open", tail=0, twinkle=0):
+    im = Image.new("L", (W * BIG, H * BIG), 0)
+    d = ImageDraw.Draw(im)
+
+    def poly(pts, on=1, about=JX):              # x from the middle, in rows; y in rows
+        d.polygon([((about + x * ASPECT) * BIG, y * BIG) for x, y in pts], fill=255 * on)
+
+    def oval(x, y, rx, ry, on=1, about=JX):
+        d.ellipse([(about + (x - rx) * ASPECT) * BIG, (y - ry) * BIG, (about + (x + rx) * ASPECT) * BIG, (y + ry) * BIG], fill=255 * on)
+
+    def line(pts, wide, on=1):
+        pts = [((JX + x * ASPECT) * BIG, y * BIG) for x, y in pts]
+        d.line(pts, fill=255 * on, width=int(wide * BIG), joint="curve")
+        for x, y in (pts[0], pts[-1]):
+            r = wide * BIG / 2
+            d.ellipse([x - r, y - r, x + r, y + r], fill=255 * on)
+    # the moon, a crescent
+    oval(0, 24.5, 6.6, 6.6, about=17)
+    oval(3.4, 23.2, 5.9, 5.9, 0, about=17)
+    # the tail: up behind it, or down on the sand with its tuft making a mark
+    if tail:
+        line([(7, 43), (12, 45.5), (17, 45), (21, 42), (23.5, 38)], 1.3)
+        oval(24.3, 35.4, 1.9, 3.1)
+    else:
+        line([(7, 43), (11, 41), (15, 37), (17.5, 32), (18.5, 27.5)], 1.3)
+        oval(18.9, 24.3, 1.9, 3.3)
+    # the ears, long and upright, the far one behind
+    poly([(-3.0, 27), (-1.2, 18.4), (0.6, 16.0), (2.0, 18.4), (1.8, 27)])
+    poly([(-9.6, 27), (-9.6, 18.4), (-8.0, 16.0), (-6.0, 18.4), (-4.4, 27)])
+    poly([(-8.2, 25), (-8.4, 19.4), (-7.9, 18.6), (-7.1, 19.4), (-6.2, 25)], 0)
+    poly([(-1.5, 25), (0.0, 19.4), (0.6, 18.6), (1.0, 19.4), (0.6, 25)], 0)
+    # the head, the body, and the big back leg
+    oval(-3.4, 29.6, 7.2, 5.9)
+    poly([(-9.4, 29), (-12.6, 31.4), (-11.8, 33.0), (-8, 34.0)])
+    oval(2.4, 39.0, 7.4, 7.6)
+    # the haunch, set off by a dark line
+    oval(4.2, 41.4, 5.6, 5.0, 0)
+    oval(4.6, 41.8, 4.9, 4.5)
+    poly([(4.0, 45), (6.6, 45), (3.2, 48.8), (-6.8, 48.8), (-6.8, 47.0), (1.4, 47.0)])
+    # the small front paws, held up
+    line([(-3.6, 37.2), (-7.4, 38.6), (-8.6, 37.0)], 1.7)
+    out = im.resize((W, H), Image.BOX).point(lambda v: 255 * (v > 127))
+    px = out.load()
+
+    def dots(x, y, art):                        # "#" is lit, "-" is dark, "." is left alone
+        for j, r in enumerate(art.split()):
+            for i, ch in enumerate(r):
+                if ch != "." and 0 <= x + i < W and 0 <= y + j < H:
+                    px[x + i, y + j] = 255 * (ch == "#")
+    # The console shows every other line of a strip, so a thing one row high is half gone: the eye is big.
+    ex = JX - 9
+    if eyes == "shut":
+        dots(ex, 29, "------- -------")
+    else:
+        dots(ex, 26, ".-----. ------- ------- ------- ------- .-----.")
+        at = 1 if eyes == "open" else 4         # the light in it, which says where it looks
+        dots(ex + at, 27, "## ##")
+    for x in range(W):                          # the sand, with ripples but for a smooth place on the left
+        top = dune(x)
+        for y in range(46, H):
+            if y >= top:
+                ripple = x > 44 and y > top + 2 and (y - top + 1.1 * math.sin(x / 7 + y / 3)) % 4.6 < 1.05
+                px[x, y] = 0 if ripple else 255
+    for r, one in enumerate((0, 1, 1, 0)):      # and there, a figure: two marks, one, one, and two
+        for x in ([17] if one else [8, 26]):
+            dots(x, 51 + r * 3, "-------- --------")
+    for x, y in ((36, 21), (90, 18), (32, 34), (5, 39), (45, 41)):
+        dots(x, y, ".#. ### .#." if (x + twinkle) % 3 else "... .#. ...")
+    return out
+
+
+LETTERS = {                                     # 13 by 12. S, O and N are ESPERON's
+    "S": "..#########.. .###########. ###.......### ###.......... ###.......... .##########.. ..##########. ..........### ..........### ###.......### .###########. ..#########..",
+    "A": "..#########.. .###########. ###.......### ###.......### ###.......### ###.......### ############# ############# ###.......### ###.......### ###.......### ###.......###",
+    "B": "###########.. ############. ###.......### ###.......### ###......###. ###########.. ############. ###......#### ###.......### ###.......### ############. ###########..",
+    "L": "###.......... ###.......... ###.......... ###.......... ###.......... ###.......... ###.......... ###.......... ###.......... ###.......... ############# #############",
+    "O": "..#########.. .###########. ###.......### ###.......### ###.......### ###.......### ###.......### ###.......### ###.......### ###.......### .###########. ..#########..",
+    "N": "###.......### ####......### #####.....### ######....### ###.###...### ###..###..### ###...###.### ###....###### ###.....##### ###......#### ###.......### ###.......###",
+}
+NAME, NAME_ROW = "SABLON", 2
+HUE = [0x1E, 0x1E, 0x1C, 0x2C, 0x2A, 0x3E, 0x3E, 0x3C, 0x3C, 0x3C, 0x3A, 0x3A, 0x3A, 0x38, 0x38, 0x38, 0x2A, 0x2A, 0x28, 0x28, 0x26]
+SCENE = 5                                       # the first colour under the name: after fire a rainbow runs through these
+SAY = ["FIRE: BEGIN", "DOWN: HOW IT WORKS", "THE JERBOA LOST COUNT.", "LEFT, RIGHT: CHOOSE", "ODD OR EVEN, IT SAYS."]
+OPTIONS = ["< YOU POKE THE SAND >", "< THE JERBOA DOES IT >"]
+EYES = ("open", "shut", "aside")                # picture = eyes + 3 when the tail is down
+LOOKS = [(0, 150), (1, 7), (0, 90), (2, 70), (0, 40), (1, 6), (0, 9), (1, 6), (0, 120), (2, 45)]
+
+
+def picture(n):
+    im = draw(EYES[n % 3], n // 3, n // 3)
+    for i, ch in enumerate(NAME):
+        for y, row in enumerate(LETTERS[ch].split()):
+            for x, v in enumerate(row):
+                if v == "#":
+                    im.putpixel((4 + i * 15 + x, NAME_ROW + y), 255)
+    return [[int(im.getpixel((x, y)) > 0) for x in range(W)] for y in range(H)]
+
+
+def main(out):
+    from data import line, quoted, row
+    from ink import does, ink
+    assert all(map(does, OPTIONS))
+    head = "; Made by tools/title.py. Do not edit.\n"
+
+    def table(name, vals):
+        return (name + "\n" if name else "") + "".join(row(vals[i:i + 16]) for i in range(0, len(vals), 16))
+    for n in range(6):
+        g = picture(n)                          # a strip of 8 dots is 63 bytes, the bottom row first, and one over: four to a page
+        with open(os.path.join(out, f"title_pic{n}.inc"), "w") as f:
+            f.write(head + "".join(table("", [sum(v << (7 - i) for i, v in enumerate(r[k:k + 8])) for r in reversed(g)] + [0]) for k in range(0, W, 8)))
+    with open(os.path.join(out, "title_zone.inc"), "w") as f:
+        f.write(head + f"TI_ZONES = {len(HUE)}\nTI_SCENE = {SCENE}\n" + table("", [y // 3 for y in reversed(range(H))]))
+    with open(os.path.join(out, "title_say.inc"), "w") as f:
+        f.write(head + f"TI_SAYS = {len(SAY)}\nTI_OPTIONS = {len(OPTIONS)}\nTI_LOOKS = {len(LOOKS)}\n" + table("TiHue", HUE) + table("TiLook", [a for a, _ in LOOKS])
+                + table("TiLong", [b for _, b in LOOKS]) + table("TiInk", [ink(t) for t in SAY]) + "TiWords\n" + "".join(f"        .byte {quoted(line(t))} ; {t}\n" for t in SAY + OPTIONS))
+
+
+def look(path, scale=3):
+    from palette import rgb
+    im = Image.new("RGB", (3 * 100, 2 * 70))
+    for n in range(6):
+        for y, row in enumerate(picture(n)):
+            for x, v in enumerate(row):
+                if v:
+                    im.putpixel((n % 3 * 100 + x, n // 3 * 70 + y), rgb(HUE[y // 3]))
+    im.resize((int(im.width * 1.71 * scale), im.height * 2 * scale), 0).save(path)
+
+
+if __name__ == "__main__":
+    look(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 3) if sys.argv[1].endswith(".png") else main(sys.argv[1])

@@ -12,6 +12,7 @@ clock   ds 1                    ; frames since the state began, up to 255
 loud    ds 1                    ; the sound, dying away
 ink     ds 5                    ; the colours of the lines of words, the lowest first
 view    ds 1                    ; 0 the chart or the sand, 1 a large figure, $40 a page of words
+helper  ds 1                    ; 1: the jerboa pokes the sand
 tap     ds 1                    ; bit 7: fire has been pressed, and nothing has answered it yet
 
 figs    ds 15                   ; the figures. The low four bits are its rows, 1 for one dot, the top row the highest bit;

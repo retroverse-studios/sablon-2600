@@ -1,4 +1,4 @@
-; game.inc: the game. The kit's room 0. The marks in the sand are in sand.inc.
+; game.inc: the game. The kit's room 3. The marks in the sand are in sand.inc.
 ;
 ; Four figures of dots come from the sand. Row 1 of each, stacked, is a fifth, and so on to four more, and
 ; then each pair is added, a row at a time, until one figure is left: the
@@ -7,7 +7,6 @@
 ; goes back or forward a step.
 
 S_CLEAN = 0                     ; the RAM is being cleared, for state `next`. The kernel draws nothing
-S_TITLE = 1
 S_POKE  = 2                     ; marks in the sand
 S_SAND  = 3                     ; the first four figures come to the chart, a row at a time
 S_RUN   = 4                     ; the other eleven: `step`
@@ -24,14 +23,8 @@ CHILD   = 8                     ; and 8 to 14, each from two above it
 JUDGE   = 14
 
         SUBROUTINE
-GaInit  lda state               ; back from the QR code: it says where to
-        bne .back
-        lda #$5A                ; when fire is pressed decides the rest
-        sta rnd
-        lda #$C3
-        sta rnd+2
-        lda #S_TITLE
-.back   pha
+GaInit  lda state               ; from the title, or back from the QR code: it says where to go
+        pha
         lda #$FF
         sta shown
         sta shown+1
@@ -99,10 +92,9 @@ GaWork  cmp #0
         lda btnNew
         lsr
         bcc .play
-        lda state
-        beq .play
-        jsr Begin               ; and nothing more this frame: its clock is 0
-        jmp Words
+        lda #ROOM_MENU          ; RESET: the title
+        sta nextroom
+        rts
 .play   jsr Play
 ; falls through
 
@@ -170,8 +162,8 @@ Play    lda qn                  ; a row is to be drawn again: nothing else happe
         lda PlayLo,x
         pha
         rts
-PlayLo  .byte <(Clean-1), <(Title-1), <(FarSand-1), <(Sand-1), <(Run-1), <(Judged-1), <(FarRead-1), <(FarRead-1), <(End-1)
-PlayHi  .byte >(Clean-1), >(Title-1), >(FarSand-1), >(Sand-1), >(Run-1), >(Judged-1), >(FarRead-1), >(FarRead-1), >(End-1)
+PlayLo  .byte <(Clean-1), 0, <(FarSand-1), <(Sand-1), <(Run-1), <(Judged-1), <(FarRead-1), <(FarRead-1), <(End-1)
+PlayHi  .byte >(Clean-1), 0, >(FarSand-1), >(Sand-1), >(Run-1), >(Judged-1), >(FarRead-1), >(FarRead-1), >(End-1)
 
 ; Fresh: carry set if fire was pressed since the last time anybody asked.
 Fresh   asl tap                 ; and that leaves it 0
@@ -210,9 +202,7 @@ Clean   ldx clock               ; 1 to 16 the RAM, the picture's and the words' 
         ldy ForkAt-17,x
         ldx #2
         jmp RowOut
-.next   cmp #S_TITLE
-        beq ToTitle
-        cmp #S_END
+.next   cmp #S_END
         beq ToEnd
         cmp #S_JUDGE            ; back from the reading
         bne .sand
@@ -250,7 +240,10 @@ ToRead  tax                     ; state A
         txa
         jmp Go
 
-ToPoke  ldx #SAY_ASK
+ToPoke  lda #SAY_ASK            ; or SAY_WAKE
+        clc
+        adc helper
+        tax
         jsr Tell
         lda #0
         sta paused
@@ -264,21 +257,6 @@ ToPoke  ldx #SAY_ASK
         lda #S_POKE
         jmp Go
 
-ToTitle ldx #SAY_TITLE
-        jsr Tell
-        lda #S_TITLE
-        jsr Go
-; falls through
-; Chart: any four figures, and all that comes of them, all on the screen.
-        SUBROUTINE
-Chart   ldx #3
-.any    lda rnd,x
-        and #$0F
-        sta figs,x
-        dex
-        bpl .any
-        ldx #$F0
-; falls through
 ; Sums: the other eleven figures, from the first four. X is $F0 to have it all on the screen, 0 for none.
         SUBROUTINE
 Sums    stx third
@@ -322,22 +300,6 @@ AllRows lda #0
         lda #16
         sta qn
         rts
-
-        SUBROUTINE
-Title   jsr Fresh
-        bcs Begin
-        lda clock               ; another, for somebody walking past
-        cmp #240
-        bcc .r
-        lda #0
-        sta clock
-        jmp Chart
-.r      rts
-
-        SUBROUTINE
-Begin   jsr Hide
-        lda #S_POKE
-        jmp Wipe
 
         SUBROUTINE
 Sand    lda clock
