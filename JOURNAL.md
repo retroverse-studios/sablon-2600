@@ -38,3 +38,10 @@
 - The pages do not turn by themselves. The chart had just shown that no one speed suits everybody.
 - The Judge's dots used to shine and go dim. The large figures needed the room, so that went.
 - The last page was a screen of nonsense at first, read from the wrong memory. The test compared the words in memory, which were right, and did not see it. A picture of the screen did.
+
+**To a phone, 2026-12-29.** The reading ends with four choices, as ESPERON's does, and one draws a QR code. It carries only the first four figures, because everything else comes from them. The report page works the whole chart out again, shows it, and gives the usual meaning of each of the four figures as well as ours.
+
+- **Is the fourth one the Judge flipped?** Michael asked that, and it is not. It is a sum, the Judge and the first figure, and the cartridge had never shown it. Now there is a page for it before YOU, with the two figures on either side of the one they make.
+- **Why the first figure?** Also his question. It stands for whoever is asking. Some readers add another one, picked for what the question is about, so the rule is a custom and not arithmetic.
+- **Marks on paper** can go in on the report page: which of the sixteen rows were odd.
+- The new page for the sum appeared too soon and would not go away, because it read a number that the sliding dots had left behind. A first try missed it by luck. A picture of the screen did not.

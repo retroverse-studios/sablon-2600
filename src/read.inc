@@ -2,7 +2,7 @@
 ;
 ; Four places are read: PAST, the right Witness; NEXT, the left one; the Judge; and YOU, the sixteenth
 ; figure, which is the Judge and the first figure added. Each has a page, with its figure large and
-; three lines of words. The last page has all twelve lines, and the answer to the question. Fire or the stick
+; three lines of words, and before the last of them comes a page with the sum that made it. The last page has all twelve lines, and the answer to the question. Fire or the stick
 ; to the right turns a page, and the stick to the left turns one back.
 ; What there is to draw is drawn a piece at a time, when there is time.
 
@@ -10,23 +10,36 @@ place   = goesy                 ; nothing slides here either. Which place, 0 to 
 half    = goesy+1               ; the next half line to draw, or over 127 to begin a page
 bigq    = goesy+2               ; rows of the large figure still to draw
 sub     = goesy+3               ; which of a place's three lines
+sum     = goesx                 ; 1: the page with the sum, before the fourth place
 
 BIGDOT  = 22                    ; lines in a dot of the large figure
 
         SUBROUTINE
 ReadWork
         asl tap
-        bcs .on
+        bcs .fwd
         lda joyNew
-        bmi .on
+        bpl .not
+.fwd    jmp .on
+.not
         asl
         bmi .back
         lda half
-        bpl .draw
-        jmp .page
+        bmi .begin
+        jmp .draw
+.begin  jmp .page
 .back   lda state
         cmp #S_ALL
         beq .last
+        lda place
+        cmp #3
+        bne .less
+        lda sum                 ; the fourth, then its sum, then the third
+        bne .less
+        inc sum
+        jmp .page
+.less   lda #0
+        sta sum
         dec place
         bpl .page
         inc place
@@ -34,13 +47,21 @@ ReadWork
         bne Leave               ; always
 .last   lda #S_READ             ; from the last page to the fourth place
         bne Leave
-.on     ldx #S_POKE             ; after the last page, a new question
+.on     ldx #S_END              ; after the last page, what next?
         lda state
         cmp #S_ALL
         beq .leave
+        lda sum
+        bne .sum
         inc place
         lda place
-        cmp #4
+        cmp #3
+        bne .four
+        inc sum
+        jmp .page
+.sum    dec sum
+        beq .page               ; always
+.four   cmp #4
         bne .page
         dec place
         ldx #S_ALL
@@ -48,6 +69,7 @@ ReadWork
 ; falls through
 Leave   sta next                ; to state A, by way of an empty screen
         lda #0
+        sta sum
         sta state               ; S_CLEAN
         sta clock
         sta tap
@@ -125,7 +147,11 @@ Leave   sta next                ; to state A, by way of an empty screen
         cpx #4
         beq .answer
         jsr Figure              ; its number, and so which reading
-        jsr Which
+        ldy sum
+        beq .which
+        jsr Sum
+        jmp .half
+.which  jsr Which
         jmp .half
 .answer jsr Answer
 .half   lda half
@@ -192,6 +218,17 @@ Which   cpx #2
 Line24  .byte 0, 24, 48
 PlaceAt .byte 0, 16, 32, 40
 
+; Sum: tptr and wslice for line `sub` of the page with the sum.
+        SUBROUTINE
+Sum     ldx sub
+        lda SumLo,x
+        sta tptr
+        lda SumHi,x
+        sta tptr+1
+        lda #SL_SAY
+        sta wslice
+        rts
+
 ; Answer: tptr and wslice for the answer. The two Witnesses are bad, mixed or good, and so is the Judge.
         SUBROUTINE
 Answer  lda figs+12
@@ -243,8 +280,32 @@ BigRow  ldx place
         dey
         dex
         bpl .six
-        ldx bigq
+        lda sum
+        beq .alone
+        lda figs+14             ; the Judge on the left and the first figure on the right, smaller
+        ldy #0
+        jsr .beside
+        lda figs
+        ldy #12
+        jsr .beside
+.alone  ldx bigq
         ldy BigLow,x
         ldx #BIGDOT
         jmp RowOut
+.beside ldx bigq
+        and RdBit,x
+        beq .two
+        tya
+        clc
+        adc #6
+        tay
+.two    ldx #0
+.or     lda SideDots,y
+        ora line6,x
+        sta line6,x
+        iny
+        inx
+        cpx #6
+        bne .or
+        rts
 RdBit   .byte 8, 4, 2, 1

@@ -12,7 +12,7 @@ $(GEN)/font.inc: tools/font.py $(KIT)/tools/make_font.py
 	@mkdir -p $(GEN)
 	python3 tools/font.py $@
 
-$(GEN)/shield.inc: tools/data.py tools/shield.py tools/font.py tools/ink.py words/readings.txt words/answers.txt
+$(GEN)/shield.inc: tools/data.py tools/shield.py tools/font.py tools/ink.py tools/qr.py words/readings.txt words/answers.txt
 	@mkdir -p $(GEN)
 	python3 tools/data.py $(GEN)
 
@@ -20,9 +20,14 @@ $(ROM): $(SRC) $(GEN)/font.inc $(GEN)/shield.inc
 	dasm src/main.asm -Isrc -I$(KIT)/src -I$(GEN) -I$(DASM_INC) -f3 -v0 -o$@ -lbuild/sablon.lst -sbuild/sablon.sym
 	@size=$$(wc -c < $@); if [ $$size -ne 32768 ]; then echo "FAIL: ROM is $$size bytes, not 32768"; exit 1; fi
 
-test: $(ROM)
+# the words of the page that the QR code opens
+site/report/data.js: tools/web_data.py tools/data.py tools/shield.py words/readings.txt words/answers.txt words/figures.txt
+	python3 tools/web_data.py
+
+test: $(ROM) site/report/data.js
 	python3 $(KIT)/tools/vendor.py --check .
 	python3 tests/test_shield.py
+	node tests/test_report.mjs
 	python3 tests/test_game.py
 
 clean:

@@ -92,6 +92,7 @@ def answer(c):
 BIGLINES, BIGSTEP, BIGDOT = 107, 26, 22
 BIGLOW = [84 - BIGSTEP * r for r in range(4)]
 BIGSQ = {1: [18], 0: [14, 22]}
+SIDESQ = [{1: [5], 0: [3, 7]}, {1: [33], 0: [31, 35]}]      # and beside it, two squares wide, the two it is made from
 
 
 def big_colours():

@@ -11,6 +11,7 @@ state   ds 1
 clock   ds 1                    ; frames since the state began, up to 255
 loud    ds 1                    ; the sound, dying away
 ink     ds 5                    ; the colours of the lines of words, the lowest first
+view    ds 1                    ; 0 the chart or the sand, 1 a large figure, $40 a page of words
 tap     ds 1                    ; bit 7: fire has been pressed, and nothing has answered it yet
 
 figs    ds 15                   ; the figures. The low four bits are its rows, 1 for one dot, the top row the highest bit;
@@ -37,5 +38,22 @@ next    ds 1                    ; the state that follows S_CLEAN
 step    ds 1                    ; steps of the chart that are done, 0 to 36
 paused  ds 1                    ; 0, or $80 to stay, or $40 to stay when this step is done
 held    ds 1                    ; how long the stick has been held, for the chart
-view    ds 1                    ; 0 the chart or the sand, 1 a large figure, $40 the page with all of the reading
 wslice  ds 1                    ; the slice that FarStr's words are in
+
+; The QR code's. It is a room by itself, and all it must keep is what comes before `who`.
+sptr    = pSL
+dslice  = pSH
+rows    = pSH+1
+bi      = pDL
+bj      = pDL+1
+bk      = pDH
+low     = pDH+1
+qec     = who                   ; 26: the correction bytes; before that, the reading's digits
+qstep   = qec+26                ; what to do next
+qi      = qstep+1               ; how far it has got
+qready  = qi+1                  ; 1: there is a code to show
+qk      = qready+1              ; the byte of the message
+qb      = qk+1                  ; and its bits, as they go
+qmask   = qb+1                  ; the dots of a byte to turn over
+qv      = qmask+1               ; 8: the bytes that change
+        ds qv+8-*

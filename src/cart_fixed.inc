@@ -28,7 +28,7 @@ ShKernel
         jmp ShGive
 .go     bit view
         bvc .pic
-        ldx #5                  ; no picture: all words
+AllPage ldx #5                  ; no picture: all words
         ldy #79
         stx keep
         lda #RAM_PIC
@@ -284,6 +284,29 @@ FarRead lda #SL_READ
         jsr $F000
         lda #SL_MENU
         beq InSlice             ; always
+
+; The QR code's: what must run while its bank of RAM is in the window, or another slice. HEXON's.
+;   QrPut   A to the RAM at wp, and Y        QrTurn  the dots qmask of byte X, turned over
+;   QrShow  the kernel, in the RAM           Peek    A = the byte at sptr, and Y, of slice dslice
+QrPut   ldx #RAM_QR
+        stx $3E
+        sta (wp),y
+        jmp AsBack
+QrTurn  lda #RAM_QR
+        sta $3E
+        lda $F000,x
+        eor qmask
+        sta $F000+WOFF,x
+        jmp AsBack
+QrShow  lda #RAM_QR
+        sta $3E
+        jmp $F100               ; QrKern's copy
+Peek    ldx dslice
+        stx $3F
+        lda (sptr),y
+        ldx curslice
+        stx $3F
+        rts
 
         SUBROUTINE
 Noise   sta loud                ; A how loud, X what kind, Y how high

@@ -1,0 +1,17 @@
+# The sixteen figures, for the page a phone opens. figure | its Latin name | the usual meaning, in our words
+THE ROAD | Via | Change and travel. Good for a journey, and less good for staying as you are.
+THE PEOPLE | Populus | A crowd, and what it thinks. It goes along with whatever is near it.
+THE PRISON | Carcer | Walls, waiting and being held back. They also keep things safe.
+THE MEETING | Conjunctio | Things or people coming together. Good among good figures, and bad among bad ones.
+GREAT FORTUNE | Fortuna Major | Success that lasts, by your own work, often after a hard start.
+LESSER FORTUNE | Fortuna Minor | Quick success, with help from others. It does not stay long.
+GAIN | Acquisitio | Getting something. Good, unless you wanted to be rid of it.
+LOSS | Amissio | Something goes. Bad, except in love, or when you want it gone.
+JOY | Laetitia | Happiness and good health. Good for nearly everything.
+SORROW | Tristitia | Sadness and heavy going. Good for building, digging and anything that has to stay put.
+THE GIRL | Puella | Harmony and charm. Pleasant, and somebody still has to do the work.
+THE BOY | Puer | Energy without much thought. Bad for most things, but not for love or a fight.
+WHITE | Albus | Peace, wisdom and a clear head. Good, though not strong.
+RED | Rubeus | Temper and passion. A warning to slow down.
+THE DRAGON'S HEAD | Caput Draconis | A way in. Good for beginnings.
+THE DRAGON'S TAIL | Cauda Draconis | A way out. Good for endings, and for little else.

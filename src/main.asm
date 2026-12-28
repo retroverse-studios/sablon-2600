@@ -1,7 +1,8 @@
 ; SABLON for the Atari 2600: four figures of dots in the sand, and everything they add up to.
 ;
 ; Built on the lab kit (kit/KIT.md): a 3E cartridge of 2K ROM slices with 1K banks
-; of RAM. The game is one room: game.inc, sand.inc for the marks and read.inc for the reading. Its picture, fifteen figures of dots, is
+; of RAM. The game is one room: game.inc, sand.inc for the marks and read.inc for the reading.
+; The QR code for a phone is another room, qr.inc. Its picture, fifteen figures of dots, is
 ; kept in a bank of RAM and drawn by a kernel of its own in the fixed slice, cart_fixed.inc,
 ; and the kit draws the two lines of words under it. tools/data.py writes the tables.
 
@@ -14,6 +15,10 @@ SL_SAND         = 2             ; the marks in the sand
 SL_READ         = 3             ; the reading
 SL_WORDS        = 4             ; and its words: 28 readings here, and 28 in the next
 IN_SLICE        = 28
+SL_QR           = 6             ; room 1: the QR code,
+SL_QRPATH       = 7             ; and where its squares are
+ROOM_QR         = 1
+RAM_QR          = 2             ; the RAM bank it is shown from
 RAM_SHIELD      = 1             ; the RAM bank the shield is shown from
 
 KIT_SCANLINES   = 1             ; a picture that does not flicker
@@ -65,6 +70,16 @@ ZPEND
         org [SL_WORDS+1] * $800
         rorg $F000
         include "words1.inc"
+
+        include "qr.inc"
+        IF * > $F800
+            ECHO "the QR code's slice is too long"
+            ERR
+        ENDIF
+
+        org SL_QRPATH * $800
+        rorg $F000
+        include "qr_path.inc"
 
         SUBROUTINE              ; the kit's local labels start afresh
         include "kit_fixed.inc"

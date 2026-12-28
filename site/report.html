@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your reading: SABLON for the Atari 2600</title>
+<meta name="description" content="A geomancy reading from the SABLON cartridge: your marks in the sand, the whole chart they add up to, and what it says. Save it, print it, or keep a shelf of them in your browser.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="report/report.css">
+<script type="module" src="report/report.js"></script>
+</head>
+<body class="page-report" style="--light: #f0c896; --dark: #41241a">
+<nav class="bar">
+  <a class="brand" href="./">SABLON</a>
+  <a href="report.html" aria-current="page">Readings</a>
+  <a href="https://fortune.retroverse.studio/">The arcade</a>
+</nav>
+<main>
+<noscript><p class="notice">This page needs JavaScript to look up the reading.</p></noscript>
+<p id="notice" class="notice" role="status" hidden></p>
+
+<article id="report" hidden>
+  <h1 id="title" tabindex="-1"></h1>
+  <section class="reply">
+    <p id="answer"></p>
+    <p id="why" class="small"></p>
+  </section>
+  <div id="parts"></div>
+  <section class="all">
+    <h2>All of it</h2>
+    <div id="chart"></div>
+    <p>Your four figures are at the top, on the right, and the first is the one at the end. Each came from four rows of marks: one dot if the number was odd, and two if it was even.</p>
+    <p>The next four take a row from each of yours. The four red rows, stacked, are the fifth figure, with the rightmost on top. Then come the yellow, the blue and the green.</p>
+    <p>After that every figure is the two above it, added a row at a time. An odd number of dots leaves one, and an even number leaves two. The one that is left at the bottom is the Judge.</p>
+  </section>
+  <form id="keep">
+    <label class="wide" for="asked">What did you ask?</label>
+    <input id="asked" maxlength="140" autocomplete="off" placeholder="Only if you want to write it down">
+    <button class="go" id="save">Save</button>
+    <button type="button" id="print">Print</button>
+    <p class="small wide">Your question is kept in this browser, on this device, and nowhere else.</p>
+  </form>
+</article>
+
+<section id="howto">
+  <h1>Your readings</h1>
+  <p>At the end of a reading on the cartridge, choose SEND TO MY PHONE. It draws a code, and a phone’s camera opens it on this page.</p>
+</section>
+
+<section id="make">
+  <h2>Make your own marks</h2>
+  <p>You can do this with a pencil, or a stick and some real sand. Make sixteen rows of marks, as many as you like in each, without counting. Then count them, and say here which were odd. Four rows make a figure.</p>
+  <form id="lay">
+    <div id="rows"></div>
+    <button class="go">Add it up</button>
+  </form>
+</section>
+
+<section id="private">
+  <h2>Private, unless you share it</h2>
+  <p>No server gets your reading. Your figures are in the part of the link after the #, and a browser keeps that part to itself.</p>
+  <p id="sharing" hidden>If you want to share it, send somebody the link. The figures are scrambled in it, so nobody reads them at a glance, but whoever has the link can open it. Your question is never in it.</p>
+  <p id="copying" hidden><button type="button" id="copy">Copy the link</button> <span id="copied" role="status"></span></p>
+</section>
+
+<section id="shelf">
+  <h2>Saved here</h2>
+  <p id="none">Nothing saved yet.</p>
+  <ul id="list"></ul>
+  <p class="small">If you clear the browser’s data they go too, so keep an archive.</p>
+  <p class="act"><button type="button" id="export">Save an archive</button> <button type="button" id="import">Load an archive</button></p>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+</section>
+
+</main>
+<footer>
+  <p>It is for fun. There is no scientific evidence that it tells you anything, and nothing here predicts anything.</p>
+  <p>SABLON is made by <a href="https://2600.retroverse.studio/">RetroVerse Studios</a> with the help of generative AI models: <a href="https://github.com/retroverse-studios/sablon-2600/blob/main/AI-USE.md">how AI was used</a>.</p>
+  <p>Not made or endorsed by Atari.</p>
+</footer>
+</body>
+</html>

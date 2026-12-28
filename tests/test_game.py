@@ -6,7 +6,7 @@ In the kit's cycle-exact 6507. Marks are poked in the sand, a chosen number in e
 rows, the words and the figures compared with what the rules give. The chart is then watched, or stopped
 and stepped back and forward at any moment, and at every stop the figures, every line of the picture, the
 white dots and the words are compared. The reading is turned forward and back, and all eight Judges, all 56
-readings and all nine answers must come up. Then the kit's checks:
+readings and all nine answers must come up. The QR code is compared square by square with tools/qr.py. Then the kit's checks:
 every frame 262 lines, no stray read or write, the stack clear.
 """
 import os, random, sys
@@ -15,12 +15,12 @@ from concurrent.futures import ProcessPoolExecutor
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, "kit", "tools"), os.path.join(ROOT, "tools")]
 from labtest import Lab, report  # noqa: E402
-import data, shield as S         # noqa: E402, E401
+import data, qr, shield as S     # noqa: E402, E401
 from font import G, uncells      # noqa: E402
 
 ROM, SYM = (os.path.join(ROOT, "build", "sablon." + e) for e in ("bin", "sym"))
 GLYPH = {tuple(rows): ch for ch, rows in G.items()}
-CLEAN, TITLE, POKE, SAND, RUN, JUDGE, READ, ALL = range(8)
+CLEAN, TITLE, POKE, SAND, RUN, JUDGE, READ, ALL, END = range(9)
 TURNS, STEPS = 8, 36
 bits = lambda v: tuple(v >> (3 - r) & 1 for r in range(4))
 
@@ -104,6 +104,21 @@ def large(fig):
     return out
 
 
+def summed(want):
+    """The page with the sum: the large figure, and beside it the Judge and the first figure"""
+    out = large(S.places(want)[3])
+    for side, fig in zip(S.SIDESQ, (want[14], want[0])):
+        for r, one in enumerate(fig):
+            for left in side[one]:
+                for x in (left, left + 1):
+                    light(out, x, range(S.BIGLOW[r], S.BIGLOW[r] + S.BIGDOT))
+    return out
+
+
+SUM = 9                         # the page before the fourth place
+PAGES = [0, 1, 2, SUM, 3, 4]
+
+
 def covering():
     """A few charts that have between them every reading and every answer"""
     rng, want, out = random.Random(1), set(READINGS) | set(ANSWERS), []
@@ -175,13 +190,17 @@ class Game(Lab):
             bad.append(f"step {step}: says {self.said()}, not {saying}")
 
     def page(self, bad, want, place):
-        """A page of the reading, 0 to 3, or 4 for the last"""
+        """A page of the reading: places 0 to 3, SUM, or 4 for the last"""
         four, answer = reading(want)
-        self.until(lambda: self.z("state") == (READ if place < 4 else ALL))
-        self.until(lambda: self.z("half") == (6 if place < 4 else 26) and (place == 4 or not self.z("bigq")))
+        self.until(lambda: self.z("state") == (ALL if place == 4 else READ))
+        self.until(lambda: self.z("half") == (26 if place == 4 else 6) and (place == 4 or not self.z("bigq")))
         if place == 4:
             told, wants = self.said([1 + 6 * i for i in range(13)]), tuple(t for f, ls in four for t in ls) + (answer,)
             ink = [data.TELLS] + data.PLACE_INK[::-1]
+        elif place == SUM:
+            told, wants, ink = self.said((60, 67, 74)), data.SUM, [data.TELLS] * 2 + [data.PLACE_INK[3]]
+            if self.drawn() != summed(want):
+                bad.append("the page with the sum")
         else:
             told, wants, ink = self.said((60, 67, 74)), four[place][1], [data.TELLS] * 2 + [data.PLACE_INK[place]]
             if self.drawn() != large(four[place][0]):
@@ -190,6 +209,27 @@ class Game(Lab):
             bad.append(f"page {place}: {told}, not {wants}")
         if [self.z("ink", i) for i in range(len(ink))] != ink:
             bad.append(f"page {place}: its colours")
+
+    def ending(self, bad, want, choice):
+        """The chart again, and what next"""
+        self.until(lambda: self.z("state") == END and not self.z("room") and not self.z("clearing"))
+        self.check(bad, want, STEPS, saying=data.SAY[["SEND", "AGAIN", "SUMS", "NEW"][choice]])
+
+    def phone(self, bad, want):
+        """The QR code, against tools/qr.py"""
+        self.until(lambda: self.z("room") == 1 and not self.z("clearing") and self.z("qready") and self.z("qstep") == self.sym["QS_DONE"], 300)
+        self.frames(3)
+        n = qr.SIZES[qr.VERSION][0]
+        shown, found = bytes(self.m.e3ram[self.sym["RAM_QR"]][:6 * n]), ""
+        for spots in qr.path(qr.VERSION):           # the bits, off the picture
+            for y, x in spots:
+                k, bit = qr.strip(qr.VERSION, x)
+                found += str(int(bool(shown[k * n + n - 1 - y] & bit) ^ ((y + x) % 2 == 0)))
+        key = [int(ch) for ch in f"{int(found[len(qr.FIXED) + 14:][:10], 2):03d}"]
+        four = [int("".join(map(str, f)), 2) for f in want[:4]]
+        text = qr.message(four, key)
+        if qr.reading(text) != four or shown != bytes(qr.picture(qr.VERSION, qr.sablon(text))):
+            bad.append(f"the QR code for {four}")
 
     def end_of_row(self, n):
         self.until(lambda: self.z("row") > n or self.z("state") != POKE)
@@ -320,23 +360,50 @@ def play(seed):
     g.until(lambda: g.z("state") == JUDGE)
     g.until(g.settled)
     g.press(fire=True)
-    for place in range(5):
+    for place in PAGES:
         g.page(bad, want, place)
-        if place < 4:
+        if place != 4:
             g.press("R") if (place + seed) % 2 else g.press(fire=True)
-    for place in (3, 2, 1, 0):
+    for place in PAGES[-2::-1]:
         g.press("L")
         g.page(bad, want, place)
     g.press("L")                            # and out of the front of it, to the chart
     g.until(lambda: g.z("state") == JUDGE)
     g.check(bad, want, STEPS, saying=(f"JUDGE: {S.NAMES[judge]}", "FIRE: READ IT"))
-    if seed % 2:
-        g.press(reset=True)
+    g.press(fire=True)
+    for place in PAGES:
+        g.until(lambda: g.z("state") in (READ, ALL) and not g.z("half") & 0x80)
+        g.press(fire=True)                  # without waiting for the page to be drawn
+    g.ending(bad, want, 0)
+    g.press(fire=True)
+    g.phone(bad, want)
+    if seed % 4 == 1:
+        g.press(reset=True)                 # from the code, a new question
     else:
         g.press(fire=True)
-        for place in range(5):
-            g.until(lambda: g.z("state") in (READ, ALL) and not g.z("half") & 0x80)
-            g.press(fire=True)              # without waiting for the page to be drawn
+        g.ending(bad, want, 0)
+        if seed % 4 == 0:                   # to the sums, and the reading again from there
+            g.press("L")
+            g.ending(bad, want, 3)
+            g.press("L")
+            g.ending(bad, want, 2)
+            g.press(fire=True)
+            g.until(lambda: g.z("paused") == 0x80 and g.settled())
+            g.check(bad, want, STEPS, stopped=True)
+            g.press("L")
+            g.until(g.settled)
+            g.check(bad, want, STEPS - 1, stopped=True)
+            g.press(reset=True)
+        elif seed % 4 == 2:
+            g.press("R")
+            g.ending(bad, want, 1)
+            g.press(fire=True)
+            g.page(bad, want, 0)
+            g.press(reset=True)
+        else:
+            g.press("L")
+            g.ending(bad, want, 3)
+            g.press(fire=True)
     g.until(lambda: g.z("state") == POKE)
     for _ in range(1200):
         g.frame("R")
@@ -345,7 +412,7 @@ def play(seed):
     second = S.chart([bits(v) for v in g.figs()[:4]])
     g.check(bad, second, STEPS, saying=(f"JUDGE: {S.name(second[14])}", "FIRE: READ IT"))
     g.press(fire=True)
-    for place in range(4):
+    for place in PAGES[:-1]:
         g.page(bad, second, place)
         g.press("R")
     for c in COVER[seed - 2::6] if seed > 1 else []:                # every reading there is, by changing the chart behind the last page

@@ -1,6 +1,7 @@
 """Write what the cartridge needs from shield.py: python3 tools/data.py OUTDIR"""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import qr                       # noqa: E402
 import shield as S              # noqa: E402
 from font import cells          # noqa: E402
 from ink import TELLS, ink             # noqa: E402
@@ -29,7 +30,12 @@ SAY = {
     "21": ("2 + 1 = 3", "ODD, SO ONE DOT"),
     "12": ("1 + 2 = 3", "ODD, SO ONE DOT"),
     "11": ("1 + 1 = 2", "EVEN, SO TWO DOTS"),
+    "SEND": ("THAT IS YOUR READING.", "< SEND TO MY PHONE >"),    # what next, in End's order
+    "AGAIN": ("THAT IS YOUR READING.", "< READ IT AGAIN >"),
+    "SUMS": ("THAT IS YOUR READING.", "< LOOK AT THE SUMS >"),
+    "NEW": ("THAT IS YOUR READING.", "< A NEW QUESTION >"),
 }
+SUM = ("ONE MORE SUM:", "THE JUDGE (LEFT), ADDED", "TO YOUR FIRST FIGURE.")
 PLACE_INK = [0x9A, 0xCA, 0x3A, 0x6A]     # blue, green, orange and violet: PAST, NEXT, the Judge and YOU
 FULL = 16                       # marks a row can hold
 
@@ -114,6 +120,8 @@ def main(out):
         ans = 48 * len(pairs)
         told = [replies[k] for k in kinds] + [""]
         pairs += [(told[i], told[i + 1]) for i in range(0, 10, 2)]
+        more = 48 * len(pairs)
+        pairs += [SUM[:2], (SUM[2], "")]
     by = {number(k): n for k, n in S.NAMES.items()}
     read = readings()
     order_all = [(by[n], p) for p in ("PAST", "NEXT") for n in range(16)] + [(judged[n], "JUDGE") for n in order] + [(by[n], "YOU") for n in range(16)]
@@ -136,7 +144,17 @@ def main(out):
                     bit, byte = square(x)
                     lit[byte] |= bit
             f.write(row(lit))
+        f.write("SideDots\n")
+        for side in S.SIDESQ:
+            for one in (0, 1):
+                lit = [0] * 6
+                for left in side[one]:
+                    for x in (left, left + 1):
+                        bit, byte = square(x)
+                        lit[byte] |= bit
+                f.write(row(lit))
         for half, mark in (("Lo", "<"), ("Hi", ">")):
+            f.write(f"Sum{half}\n        .byte " + ",".join(f"{mark}(Said+{more + 24 * n})" for n in range(3)) + "\n")
             f.write(f"Ans{half}\n        .byte " + ",".join(f"{mark}(Said+{ans + 24 * n})" for n in range(9)) + "\n")
     with open(os.path.join(out, "sandtab.inc"), "w") as f:
         f.write(f"SdPoke = Said+{48 * list(SAY).index('POKE')}\n")
@@ -156,4 +174,5 @@ def main(out):
 
 
 if __name__ == "__main__":
+    qr.tables(sys.argv[1])
     main(sys.argv[1])

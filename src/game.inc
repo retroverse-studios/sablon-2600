@@ -14,6 +14,7 @@ S_RUN   = 4                     ; the other eleven: `step`
 S_JUDGE = 5
 S_READ  = 6                     ; the reading, a place at a time
 S_ALL   = 7                     ; and all of it
+S_END   = 8                     ; the chart again, and what next?
 
 TURNS   = 8                     ; steps 0 to 7 make the Daughters, two rows each,
 STEPS   = 36                    ; and 8 to 35 the other seven, one row each
@@ -23,10 +24,14 @@ CHILD   = 8                     ; and 8 to 14, each from two above it
 JUDGE   = 14
 
         SUBROUTINE
-GaInit  lda #$5A                ; when fire is pressed decides the rest
+GaInit  lda state               ; back from the QR code: it says where to
+        bne .back
+        lda #$5A                ; when fire is pressed decides the rest
         sta rnd
         lda #$C3
         sta rnd+2
+        lda #S_TITLE
+.back   pha
         lda #$FF
         sta shown
         sta shown+1
@@ -37,7 +42,10 @@ GaInit  lda #$5A                ; when fire is pressed decides the rest
         sta whalf
         sta qn
         sta paused
-        lda #S_TITLE
+        sta held
+        lda #STEPS
+        sta step
+        pla
 Wipe    sta next                ; clear the screen, and then state A
         lda #0
         sta view
@@ -162,8 +170,8 @@ Play    lda qn                  ; a row is to be drawn again: nothing else happe
         lda PlayLo,x
         pha
         rts
-PlayLo  .byte <(Clean-1), <(Title-1), <(FarSand-1), <(Sand-1), <(Run-1), <(Judged-1), <(FarRead-1), <(FarRead-1)
-PlayHi  .byte >(Clean-1), >(Title-1), >(FarSand-1), >(Sand-1), >(Run-1), >(Judged-1), >(FarRead-1), >(FarRead-1)
+PlayLo  .byte <(Clean-1), <(Title-1), <(FarSand-1), <(Sand-1), <(Run-1), <(Judged-1), <(FarRead-1), <(FarRead-1), <(End-1)
+PlayHi  .byte >(Clean-1), >(Title-1), >(FarSand-1), >(Sand-1), >(Run-1), >(Judged-1), >(FarRead-1), >(FarRead-1), >(End-1)
 
 ; Fresh: carry set if fire was pressed since the last time anybody asked.
 Fresh   asl tap                 ; and that leaves it 0
@@ -184,7 +192,9 @@ Clean   ldx clock               ; 1 to 16 the RAM, the picture's and the words' 
         cmp #S_POKE
         beq ToPoke
         cmp #S_READ
-        bcs ToRead
+        beq ToRead
+        cmp #S_ALL
+        beq ToRead
         cpx #20
         bcs .next
         lda Times6-17,x
@@ -202,6 +212,8 @@ Clean   ldx clock               ; 1 to 16 the RAM, the picture's and the words' 
         jmp RowOut
 .next   cmp #S_TITLE
         beq ToTitle
+        cmp #S_END
+        beq ToEnd
         cmp #S_JUDGE            ; back from the reading
         bne .sand
         jsr AllRows
@@ -214,6 +226,18 @@ Clean   ldx clock               ; 1 to 16 the RAM, the picture's and the words' 
         ldx #0
         beq Sums                ; always
 Times6  .byte 0, 6, 12
+
+ToEnd   jsr AllRows
+        lda #0
+        sta who                 ; which of the four
+        lda #S_END
+        jsr Go
+; falls through
+EndSay  lda who
+        clc
+        adc #SAY_SEND
+        tax
+        jmp Tell
 
 ToRead  tax                     ; state A
         lda #1
@@ -782,13 +806,54 @@ ToJudge lda #0
         lda #S_JUDGE
         jmp Go
 
+; End: left and right through the four, and fire.
+        SUBROUTINE
+End     jsr Fresh
+        bcs .go
+        lda joyNew
+        and #$C0
+        beq .r
+        asl
+        lda who
+        bcc .left
+        adc #0                  ; one more, which is the carry
+        bcc .put                ; always
+.left   adc #3
+.put    and #3
+        sta who
+        lda #5
+        ldx #12
+        ldy #20
+        jsr Noise
+        jmp EndSay
+.go     ldx who
+        beq .phone
+        dex
+        beq Reading
+        dex
+        beq .sums
+        lda #S_POKE
+        jmp Wipe
+.phone  lda #ROOM_QR
+        sta nextroom
+.r      rts
+.sums   lda #S_RUN              ; the whole chart, stopped after its last step
+        jsr Go
+        lda #$80
+        sta paused
+        inc land
+        jmp Explain
+
+Reading lda #0
+        sta goesy               ; read from the first place
+        sta goesx               ; which is no sum
+        lda #S_READ
+        jmp Wipe
+
         SUBROUTINE
 Judged  jsr Fresh
         bcc .stay
-        lda #0
-        sta goesy               ; read from the first place
-        lda #S_READ
-        jmp Wipe
+        jmp Reading
 .stay   lda joy                 ; back into the sums, to look
         asl
         bpl .no
