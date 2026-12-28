@@ -30,3 +30,11 @@
 
 - Each of the second four takes one row from every one of the first four: the four red rows stacked, then the four yellow, the blue and the green, with the rightmost figure's row on top. It swaps rows for columns across all four figures together. No single figure turns over. The cartridge now says STACK THE RED ROWS / THE RIGHT ONE ON TOP, and so on.
 - He asked for more space or a white line between the figures in the sand. There is a white line under each of the first three when it is finished.
+
+**The readings, 2026-12-29.** Four figures are read: the two Witnesses, the Judge, and the sixteenth figure, which the old books make from the Judge and the first figure. Each has a page, with its figure large, and the last page has all of it. ESPERON had needed both of those before its reading made sense to Michael, so they were there from the start.
+
+- The Judge is supposed to be an answer, so there is a question first. It asks for one that can be answered yes or no, and the last line answers it, by an old rule about good and bad figures.
+- Two sources disagree about the Witnesses. One says past and future, the other says your side and the other side. Past and future was chosen, because anybody can use it.
+- The pages do not turn by themselves. The chart had just shown that no one speed suits everybody.
+- The Judge's dots used to shine and go dim. The large figures needed the room, so that went.
+- The last page was a screen of nonsense at first, read from the wrong memory. The test compared the words in memory, which were right, and did not see it. A picture of the screen did.

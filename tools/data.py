@@ -3,7 +3,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shield as S              # noqa: E402
 from font import cells          # noqa: E402
-from ink import ink             # noqa: E402
+from ink import TELLS, ink             # noqa: E402
 
 BIT = lambda x: ([0x10 << x, 0] if x < 4 else [0x80 >> (x - 4), 1] if x < 12 else [1 << (x - 12), 2])
 
@@ -16,6 +16,7 @@ def square(x):
 
 SAY = {
     "TITLE": ("SABLON", "FIRE: MAKE YOUR MARKS"),
+    "ASK": ("ASK A YES OR NO QUESTION", "FIRE: POKE SOME MARKS"),
     "POKE": ("FIRE: POKE SOME MARKS", "STOP, AND THE ROW ENDS"),
     "SAND": ("YOUR FOUR FIGURES", "FIRE: STOP AND LOOK"),
     "STACK": ("STACK THE RED ROWS", "THE RIGHT ONE ON TOP"),       # a Daughter: the same row of all four Mothers
@@ -29,11 +30,31 @@ SAY = {
     "12": ("1 + 2 = 3", "ODD, SO ONE DOT"),
     "11": ("1 + 1 = 2", "EVEN, SO TWO DOTS"),
 }
+PLACE_INK = [0x9A, 0xCA, 0x3A, 0x6A]     # blue, green, orange and violet: PAST, NEXT, the Judge and YOU
 FULL = 16                       # marks a row can hold
 
 
 def counted(n):
     return f"{n} MARK{'S' if n > 1 else ''}, " + ("ODD: 1 DOT" if n % 2 else "EVEN: 2 DOTS")
+
+
+def table(path):
+    rows = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "words", path)).read().splitlines()
+    return [[x.strip() for x in r.split("|")] for r in rows if r and r[0] != "#"]
+
+
+def readings():
+    """(figure, place): its three lines"""
+    return {(r[0], r[1]): (f"{r[1]}: {r[0]}", r[2], r[3]) for r in table("readings.txt")}
+
+
+def answers():
+    return {(r[0], r[1]): r[2] for r in table("answers.txt")}
+
+
+def number(key):
+    """A figure's number in the cartridge: a bit for each row, the top one the highest, and 1 for one dot"""
+    return int(key.replace("2", "0"), 2)
 
 
 def line(text):
@@ -74,19 +95,51 @@ def main(out):
         for i, k in enumerate(SAY):
             f.write(f"SAY_{k} = {i}\n")
         pairs = list(SAY.values())
-        judged = {int(k.replace("2", "0"), 2): n for k, n in S.NAMES.items() if k in S.judges()}
+        judged = {number(k): n for k, n in S.NAMES.items() if k in S.judges()}
         for n in range(16):
             f.write(f"; judge {n}: {judged.get(n, 'never')}\n")
         order = sorted(judged)
         f.write("JudgeSay\n" + row(len(SAY) + order.index(n) if n in judged else 0 for n in range(16)))
-        pairs += [("THE JUDGE IS", judged[n]) for n in order]
+        pairs += [(f"JUDGE: {judged[n]}", "FIRE: READ IT") for n in order]
         f.write("SayLo\n        .byte " + ",".join(f"<(Said+{48 * i})" for i in range(len(pairs))) + "\n")
         f.write("SayHi\n        .byte " + ",".join(f">(Said+{48 * i})" for i in range(len(pairs))) + "\n")
         f.write("SayUp\n" + row(ink(a) for a, b in pairs) + "SayDown\n" + row(ink(b) for a, b in pairs))
         # and the second line for a row of 1 to 16 marks, two of them a pair
         marks = 48 * len(pairs)
         pairs += [(counted(n), counted(n + 1)) for n in range(1, FULL, 2)]
+        # and the nine answers
+        replies = answers()
+        kinds = [(j, w) for j in ("BAD", "NEUTRAL", "GOOD") for w in ("BAD", "MIXED", "GOOD")]
+        assert sorted(replies) == sorted(kinds)
+        ans = 48 * len(pairs)
+        told = [replies[k] for k in kinds] + [""]
+        pairs += [(told[i], told[i + 1]) for i in range(0, 10, 2)]
+    by = {number(k): n for k, n in S.NAMES.items()}
+    read = readings()
+    order_all = [(by[n], p) for p in ("PAST", "NEXT") for n in range(16)] + [(judged[n], "JUDGE") for n in order] + [(by[n], "YOU") for n in range(16)]
+    assert sorted(order_all) == sorted(read)
+    for part in (0, 1):
+        with open(os.path.join(out, f"words{part}.inc"), "w") as f:
+            f.write("; made by tools/data.py from words/readings.txt. Do not edit. 28 readings, three lines each.\n")
+            for k in order_all[28 * part:28 * part + 28]:
+                f.write("".join(f"        .byte {quoted(line(t))} ; {t}\n" for t in read[k]))
+    with open(os.path.join(out, "readtab.inc"), "w") as f:
+        f.write("; made by tools/data.py. Do not edit.\n")
+        f.write("JudgeNo\n" + row(order.index(n) if n in judged else 0 for n in range(16)))
+        f.write("Good\n" + row(S.good(tuple(n >> (3 - r) & 1 for r in range(4))) for n in range(16)))
+        f.write("PlaceInk\n" + row(PLACE_INK) + "AllInk\n" + row([TELLS] + PLACE_INK[::-1]))
+        f.write("BigLow\n" + row(S.BIGLOW) + "BigDots\n")
+        for one in (1, 0):
+            lit = [0] * 6
+            for left in S.BIGSQ[one]:
+                for x in range(left, left + 4):
+                    bit, byte = square(x)
+                    lit[byte] |= bit
+            f.write(row(lit))
+        for half, mark in (("Lo", "<"), ("Hi", ">")):
+            f.write(f"Ans{half}\n        .byte " + ",".join(f"{mark}(Said+{ans + 24 * n})" for n in range(9)) + "\n")
     with open(os.path.join(out, "sandtab.inc"), "w") as f:
+        f.write(f"SdPoke = Said+{48 * list(SAY).index('POKE')}\n")
         f.write("; made by tools/data.py. Do not edit. The sand's own copies.\n")
         f.write("SdBit\n" + row(square(x)[0] for x in range(40)) + "SdByte\n" + row(square(x)[1] for x in range(40)))
         f.write("SdBottom\n" + row(S.bottom(lv, r) for lv in range(4) for r in range(4)))
@@ -98,8 +151,8 @@ def main(out):
             f.write(f"        .byte {quoted(line(a))} ; {a}\n        .byte {quoted(line(b))} ; {b}\n")
     with open(os.path.join(out, "colours.inc"), "w") as f:
         f.write("; made by tools/data.py. Do not edit. The colour of each line of the shield, the lowest first.\n")
-        f.write("Plain\n" + row(S.colours(False)) + "Lit\n" + row(S.colours(True))
-                + "InSand\n" + row(S.colours(False, S.WHITE)))
+        f.write("Plain\n" + row(S.colours()) + "InSand\n" + row(S.colours(S.WHITE))
+                + f"BIGLINES = {S.BIGLINES}\nBig\n" + row(S.big_colours()))
 
 
 if __name__ == "__main__":

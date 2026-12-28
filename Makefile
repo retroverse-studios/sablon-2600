@@ -12,7 +12,7 @@ $(GEN)/font.inc: tools/font.py $(KIT)/tools/make_font.py
 	@mkdir -p $(GEN)
 	python3 tools/font.py $@
 
-$(GEN)/shield.inc: tools/data.py tools/shield.py tools/font.py tools/ink.py
+$(GEN)/shield.inc: tools/data.py tools/shield.py tools/font.py tools/ink.py words/readings.txt words/answers.txt
 	@mkdir -p $(GEN)
 	python3 tools/data.py $(GEN)
 

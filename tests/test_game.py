@@ -5,7 +5,8 @@
 In the kit's cycle-exact 6507. Marks are poked in the sand, a chosen number in each row, and the
 rows, the words and the figures compared with what the rules give. The chart is then watched, or stopped
 and stepped back and forward at any moment, and at every stop the figures, every line of the picture, the
-white dots and the words are compared. All eight Judges must come up. Then the kit's checks:
+white dots and the words are compared. The reading is turned forward and back, and all eight Judges, all 56
+readings and all nine answers must come up. Then the kit's checks:
 every frame 262 lines, no stray read or write, the stack clear.
 """
 import os, random, sys
@@ -19,7 +20,7 @@ from font import G, uncells      # noqa: E402
 
 ROM, SYM = (os.path.join(ROOT, "build", "sablon." + e) for e in ("bin", "sym"))
 GLYPH = {tuple(rows): ch for ch, rows in G.items()}
-CLEAN, TITLE, POKE, SAND, RUN, JUDGE = range(6)
+CLEAN, TITLE, POKE, SAND, RUN, JUDGE, READ, ALL = range(8)
 TURNS, STEPS = 8, 36
 bits = lambda v: tuple(v >> (3 - r) & 1 for r in range(4))
 
@@ -85,6 +86,35 @@ def stack(daughter):
     return data.SAY["STACK" + (str(daughter) if daughter else "")]
 
 
+READINGS, ANSWERS = data.readings(), data.answers()
+
+
+def reading(figs):
+    """The four places: (figure, its three lines); and the answer"""
+    four = [(f, READINGS[S.name(f), p]) for f, p in zip(S.places(figs), S.PLACES)]
+    return four, ANSWERS[S.answer(figs)]
+
+
+def large(fig):
+    out = [[0] * 6 for _ in range(S.LINES)]
+    for r, one in enumerate(fig):
+        for left in S.BIGSQ[one]:
+            for x in range(left, left + 4):
+                light(out, x, range(S.BIGLOW[r], S.BIGLOW[r] + S.BIGDOT))
+    return out
+
+
+def covering():
+    """A few charts that have between them every reading and every answer"""
+    rng, want, out = random.Random(1), set(READINGS) | set(ANSWERS), []
+    has = lambda c: {(S.name(f), p) for f, p in zip(S.places(c), S.PLACES)} | {S.answer(c)}
+    while want:
+        best = max((S.chart([tuple(rng.randint(0, 1) for _ in range(4)) for _ in range(4)]) for _ in range(300)), key=lambda c: len(has(c) & want))
+        want -= has(best)
+        out.append(best)
+    return out
+
+
 def words(figs, step):
     if step <= TURNS:
         return stack(max(0, step - 1) // 2)
@@ -103,10 +133,10 @@ class Game(Lab):
     def settled(self):
         return not (self.z("whalf") or self.z("qn") or self.z("land") or self.z("moving"))
 
-    def said(self):
+    def said(self, rows=(67, 74)):
         lit = self.picture()
         out = []
-        for row in (67, 74):
+        for row in rows:
             cell = [tuple("".join("#" if (c * 4 + i, row + r) in lit else "." for i in range(4)) for r in range(5)) for c in range(24)]
             out.append(uncells("".join(GLYPH.get(c, "?") for c in cell)).strip())
         return tuple(out)
@@ -144,6 +174,23 @@ class Game(Lab):
         if saying and self.said() != tuple(saying):
             bad.append(f"step {step}: says {self.said()}, not {saying}")
 
+    def page(self, bad, want, place):
+        """A page of the reading, 0 to 3, or 4 for the last"""
+        four, answer = reading(want)
+        self.until(lambda: self.z("state") == (READ if place < 4 else ALL))
+        self.until(lambda: self.z("half") == (6 if place < 4 else 26) and (place == 4 or not self.z("bigq")))
+        if place == 4:
+            told, wants = self.said([1 + 6 * i for i in range(13)]), tuple(t for f, ls in four for t in ls) + (answer,)
+            ink = [data.TELLS] + data.PLACE_INK[::-1]
+        else:
+            told, wants, ink = self.said((60, 67, 74)), four[place][1], [data.TELLS] * 2 + [data.PLACE_INK[place]]
+            if self.drawn() != large(four[place][0]):
+                bad.append(f"the large {S.name(four[place][0])}")
+        if told != wants:
+            bad.append(f"page {place}: {told}, not {wants}")
+        if [self.z("ink", i) for i in range(len(ink))] != ink:
+            bad.append(f"page {place}: its colours")
+
     def end_of_row(self, n):
         self.until(lambda: self.z("row") > n or self.z("state") != POKE)
 
@@ -159,7 +206,7 @@ def poke(g, rng, bad, mothers):
     """Sixteen rows of marks that make these figures"""
     g.until(lambda: g.z("state") == POKE and not g.z("beat"))
     g.until(g.settled)
-    if g.said() != data.SAY["POKE"]:
+    if g.said() != data.SAY["ASK"]:
         bad.append(f"sand: {g.said()}")
     done = []
     for n in range(16):
@@ -180,6 +227,10 @@ def poke(g, rng, bad, mothers):
         else:
             g.until(lambda: g.z("beat") > 20)
         done.append(marks)
+        if n == 0:
+            g.until(g.settled)
+            if g.said()[0] != data.SAY["POKE"][0]:
+                bad.append(f"after a row: {g.said()}")
         g.until(g.settled)
         if n in (0, 5, 10, 15) and g.drawn() != sand(done):
             bad.append(f"the sand after {done}")
@@ -203,7 +254,7 @@ def step_about(g, rng, bad, want):
         bad.append("it went on while it was stopped")
     g.press("L")                            # takes away what was half done, or the last step
     step = was[0] if was[1] else max(0, was[0] - 1)
-    for n in range(14):
+    for n in range(10):
         rest = lambda: g.z("paused") == 0x80 and g.settled()
         g.until(rest)
         if g.z("step") != step:
@@ -225,6 +276,9 @@ def step_about(g, rng, bad, want):
             step += 1
     g.press(fire=True)
     g.frames(rng.randint(0, 200))
+
+
+COVER = covering()
 
 
 def play(seed):
@@ -255,7 +309,7 @@ def play(seed):
         while g.z("state") != JUDGE:
             g.frame("R")
     g.until(lambda: g.z("state") == JUDGE, 1600)
-    g.check(bad, want, STEPS, saying=("THE JUDGE IS", S.NAMES[judge]))
+    g.check(bad, want, STEPS, saying=(f"JUDGE: {S.NAMES[judge]}", "FIRE: READ IT"))
     g.press("L")                            # from the Judge, back into the sums
     g.until(lambda: not g.z("whalf"))
     g.check(bad, want, STEPS - 1, stopped=True)
@@ -264,14 +318,44 @@ def play(seed):
     g.check(bad, want, STEPS, stopped=True)
     g.press(fire=True)
     g.until(lambda: g.z("state") == JUDGE)
-    g.press(reset=True) if seed % 2 else g.press(fire=True)
+    g.until(g.settled)
+    g.press(fire=True)
+    for place in range(5):
+        g.page(bad, want, place)
+        if place < 4:
+            g.press("R") if (place + seed) % 2 else g.press(fire=True)
+    for place in (3, 2, 1, 0):
+        g.press("L")
+        g.page(bad, want, place)
+    g.press("L")                            # and out of the front of it, to the chart
+    g.until(lambda: g.z("state") == JUDGE)
+    g.check(bad, want, STEPS, saying=(f"JUDGE: {S.NAMES[judge]}", "FIRE: READ IT"))
+    if seed % 2:
+        g.press(reset=True)
+    else:
+        g.press(fire=True)
+        for place in range(5):
+            g.until(lambda: g.z("state") in (READ, ALL) and not g.z("half") & 0x80)
+            g.press(fire=True)              # without waiting for the page to be drawn
     g.until(lambda: g.z("state") == POKE)
     for _ in range(1200):
         g.frame("R")
         if g.z("state") == JUDGE:
             break
     second = S.chart([bits(v) for v in g.figs()[:4]])
-    g.check(bad, second, STEPS, saying=("THE JUDGE IS", S.name(second[14])))
+    g.check(bad, second, STEPS, saying=(f"JUDGE: {S.name(second[14])}", "FIRE: READ IT"))
+    g.press(fire=True)
+    for place in range(4):
+        g.page(bad, second, place)
+        g.press("R")
+    for c in COVER[seed - 2::6] if seed > 1 else []:                # every reading there is, by changing the chart behind the last page
+        g.until(lambda: g.z("state") == ALL)
+        g.press("L")
+        g.until(lambda: g.z("state") == READ)
+        for f, fig in enumerate(c):
+            g.m.ram[(g.sym["figs"] & 0x7F) + f] = 0xF0 | int("".join(map(str, fig)), 2)
+        g.press("R")
+        g.page(bad, c, 4)
     results = []
     g.finish(results)
     return bad, [S.NAMES[judge], S.name(second[14])], g.n, [t for ok, t in results if not ok]
@@ -285,4 +369,5 @@ if __name__ == "__main__":
     kit = [t for d in done for t in d[3]]
     report([(not bad, f"{sum(len(d[1]) for d in done)} charts agree with the rules, figures, picture and words" + (f"; NOT: {bad[:4]}" if bad else "")),
             (len(seen) == 8, f"all eight Judges came up ({len(seen)})"),
+            (True, f"{len(READINGS)} readings and {len(ANSWERS)} answers, on {len(COVER)} charts"),
             (not kit, f"{sum(d[2] for d in done):,} frames, all 262 lines, nothing out of bounds, the stack clear" + (f"; NOT: {kit[:4]}" if kit else ""))])

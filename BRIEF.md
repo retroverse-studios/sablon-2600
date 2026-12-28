@@ -21,9 +21,9 @@ You make four figures. Everything else is worked out from them, by adding, until
 - To be fair, a person's taps are not random. *2026-12-29:* an earlier plan had the instant of each tap count as well. It was dropped, because then the marks on the screen would not agree with the answer. Only the number of marks counts, and anybody can check it. The page says so.
 - **The shield.** The old chart: eight figures along the top, then four, then two, then one, each made from the pair above. Watch the dots add up and fall.
 - A figure is four rows of one or two dots. The whole shield, fifteen figures, fits on one screen.
-- The Judge and the two Witnesses are read. Sixteen figures by four kinds of place is 64 short readings.
+- The Judge and the two Witnesses are read, and a sixteenth figure, the Judge and the first figure added. *2026-12-29:* the Judge can only be one of eight, so it is 56 short readings, and nine answers to a yes or no question.
 - The link is four letters and numbers.
-- Size: a guess of 8K to 16K, not measured. The smallest after biorhythms. *2026-12-29:* the first screen fills under 4K, in a 32K cartridge (about 5K with the sand), the least that the shared kit's tools take.
+- Size: a guess of 8K to 16K, not measured. The smallest after biorhythms. *2026-12-29:* the first screen fills under 4K, in a 32K cartridge (about 5K with the sand, and 11K with the readings), the least that the shared kit's tools take.
 
 ## The big one, *proposed*
 
@@ -40,4 +40,6 @@ Found by searching on 2026-12-26, mostly in secondary pages. Check again at the 
 - Geomancy: [Princeton, step by step](https://www.princeton.edu/~ezb/geomancy/geostep.html), [geomantic figures](https://en.wikipedia.org/wiki/Geomantic_figures).
 - The rows of dots in all sixteen figures, compared on 2026-12-29 with [Serena Powers' list](https://serenapowers.com/geomancy.html), and the names and the four elements with [geomantic figures](https://en.wikipedia.org/wiki/Geomantic_figures). The English names on the cartridge are ours, for the sense of the Latin.
 - How the chart is built, from right to left: [Arabic geomancy](https://en.wikipedia.org/wiki/Arabic_geomancy), 2026-12-29. The Princeton page did not open to a program that day.
+- What each figure means and whether it is good, bad or neutral: [geomantic figures](https://en.wikipedia.org/wiki/Geomantic_figures) and [Serena Powers](https://serenapowers.com/geomancy.html), 2026-12-29. The words are ours.
+- The places: Serena Powers has the right Witness as the past and the left as the future, and so do we. [Arabic geomancy](https://en.wikipedia.org/wiki/Arabic_geomancy) has them as the side of whoever asks and the side of what is asked about. Both make the sixteenth figure from the first Mother and the Judge. The rule for good and bad Witnesses is on Serena Powers' page. How a neutral Judge or one good and one bad Witness is answered is our own.
 - The related ways of divining in West Africa: from memory, and not looked up yet.

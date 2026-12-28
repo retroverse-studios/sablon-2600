@@ -1,0 +1,12 @@
+# The answer to a yes or no question. the Judge | the two Witnesses together | the line
+# The old rule: a good Judge with bad Witnesses comes late and with trouble, and a bad Judge with good Witnesses
+# does not last. Which figures are good is in tools/shield.py.
+BAD | BAD | NO. SORRY ABOUT THAT.
+BAD | MIXED | PROBABLY NOT.
+BAD | GOOD | YES, BUT NOT FOR LONG.
+NEUTRAL | BAD | NOT UNLESS OTHERS HELP.
+NEUTRAL | MIXED | IT COULD GO EITHER WAY.
+NEUTRAL | GOOD | YES, IF OTHERS HELP.
+GOOD | BAD | YES, BUT THE HARD WAY.
+GOOD | MIXED | YES, WITH SOME WORK.
+GOOD | GOOD | YES. EASILY.

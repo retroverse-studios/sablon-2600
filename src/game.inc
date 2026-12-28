@@ -12,6 +12,8 @@ S_POKE  = 2                     ; marks in the sand
 S_SAND  = 3                     ; the first four figures come to the chart, a row at a time
 S_RUN   = 4                     ; the other eleven: `step`
 S_JUDGE = 5
+S_READ  = 6                     ; the reading, a place at a time
+S_ALL   = 7                     ; and all of it
 
 TURNS   = 8                     ; steps 0 to 7 make the Daughters, two rows each,
 STEPS   = 36                    ; and 8 to 35 the other seven, one row each
@@ -37,6 +39,8 @@ GaInit  lda #$5A                ; when fire is pressed decides the rest
         sta paused
         lda #S_TITLE
 Wipe    sta next                ; clear the screen, and then state A
+        lda #0
+        sta view
         lda #S_CLEAN
 ; falls through
 Go      sta state               ; begin state A
@@ -48,6 +52,8 @@ Go      sta state               ; begin state A
         SUBROUTINE
 GaWork  cmp #0
         bne .under
+        bit view
+        bvs Words               ; no picture: the kit has put the sprites where words need them
         lda flyx+2              ; before the picture: the sprites to their places
         ldx #0
         jsr PosObject
@@ -59,20 +65,17 @@ GaWork  cmp #0
         jsr Return              ; the HM registers are left alone for 24 cycles
         jsr Return
         sta HMCLR
-        ldx #<Plain             ; the Judge's dots shine and go dim
+        ldx #<Plain
         ldy #>Plain
         lda state
         cmp #S_POKE
         bne .chart
         ldx #<InSand
         ldy #>InSand
-.chart  cmp #S_JUDGE
-        bne .plain
-        lda clock
-        and #$20
-        bne .plain
-        ldx #<Lit
-        ldy #>Lit
+.chart  lda view
+        beq .plain
+        ldx #<Big
+        ldy #>Big
 .plain  stx glow
         sty glow+1
         jmp Words
@@ -117,6 +120,8 @@ Words   lda whalf
         lda one+1,y
         adc #0
         sta tptr+1
+        lda #SL_SAY
+        sta wslice
         jmp FarStr
 .out    rts
 WordRow .byte 74, 74, 67, 67
@@ -157,26 +162,32 @@ Play    lda qn                  ; a row is to be drawn again: nothing else happe
         lda PlayLo,x
         pha
         rts
-PlayLo  .byte <(Clean-1), <(Title-1), <(FarSand-1), <(Sand-1), <(Run-1), <(Judged-1)
-PlayHi  .byte >(Clean-1), >(Title-1), >(FarSand-1), >(Sand-1), >(Run-1), >(Judged-1)
+PlayLo  .byte <(Clean-1), <(Title-1), <(FarSand-1), <(Sand-1), <(Run-1), <(Judged-1), <(FarRead-1), <(FarRead-1)
+PlayHi  .byte >(Clean-1), >(Title-1), >(FarSand-1), >(Sand-1), >(Run-1), >(Judged-1), >(FarRead-1), >(FarRead-1)
 
 ; Fresh: carry set if fire was pressed since the last time anybody asked.
 Fresh   asl tap                 ; and that leaves it 0
         rts
 
         SUBROUTINE
-Clean   ldx clock               ; 1 to 8 the RAM, 9 to 11 the forks
-        cpx #9
+Clean   ldx clock               ; 1 to 16 the RAM, the picture's and the words' in turn; 17 to 19 the forks
+        cpx #17
         bcs .fork
         dex
         txa
-        jmp ShWipe
+        lsr
+        ldx #RAM_PIC
+        bcs .words
+        ldx #RAM_SHIELD
+.words  jmp ShWipe
 .fork   lda next
         cmp #S_POKE
         beq ToPoke
-        cpx #12
+        cmp #S_READ
+        bcs ToRead
+        cpx #20
         bcs .next
-        lda Times6-9,x
+        lda Times6-17,x
         tay
         ldx #0
 .six    lda Forks,y
@@ -186,11 +197,16 @@ Clean   ldx clock               ; 1 to 8 the RAM, 9 to 11 the forks
         cpx #6
         bne .six
         ldx clock
-        ldy ForkAt-9,x
+        ldy ForkAt-17,x
         ldx #2
         jmp RowOut
 .next   cmp #S_TITLE
         beq ToTitle
+        cmp #S_JUDGE            ; back from the reading
+        bne .sand
+        jsr AllRows
+        jmp ToJudge
+.sand
         ldx #SAY_SAND
         jsr Tell
         lda #S_SAND
@@ -199,8 +215,25 @@ Clean   ldx clock               ; 1 to 8 the RAM, 9 to 11 the forks
         beq Sums                ; always
 Times6  .byte 0, 6, 12
 
-ToPoke  ldx #SAY_POKE
+ToRead  tax                     ; state A
+        lda #1
+        cpx #S_READ
+        beq .one
+        lda #$40
+.one    sta view
+        lda #$80                ; a page is to begin
+        sta goesy+1
+        txa
+        jmp Go
+
+ToPoke  ldx #SAY_ASK
         jsr Tell
+        lda #0
+        sta paused
+        ldx #3
+.none   sta figs,x
+        dex
+        bpl .none
         lda #$FF                ; the row before the first is over
         sta row
         sta goesx+3
@@ -279,11 +312,6 @@ Title   jsr Fresh
 
         SUBROUTINE
 Begin   jsr Hide
-        sta paused
-        ldx #3
-.none   sta figs,x
-        dex
-        bpl .none
         lda #S_POKE
         jmp Wipe
 
@@ -757,7 +785,10 @@ ToJudge lda #0
         SUBROUTINE
 Judged  jsr Fresh
         bcc .stay
-        jmp Begin
+        lda #0
+        sta goesy               ; read from the first place
+        lda #S_READ
+        jmp Wipe
 .stay   lda joy                 ; back into the sums, to look
         asl
         bpl .no
@@ -771,12 +802,7 @@ Judged  jsr Fresh
         jmp Back
 .no     lda #0
         sta held
-.same   lda clock               ; round and round, for the light
-        cmp #128
-        bcc .r
-        lda #0
-        sta clock
-.r      rts
+.same   rts
 
 ; Hide: no dots are sliding.
         SUBROUTINE

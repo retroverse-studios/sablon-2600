@@ -59,20 +59,55 @@ def squares(figure, row_is_one):
 # Fire, air, water, earth, from the top row down: the shade of each of a dot's six lines, the lowest first.
 HUES = [0x40, 0x10, 0x90, 0xD0]
 SHADE = [0x04, 0x06, 0x08, 0x0A, 0x0C, 0x0A]
-BRIGHT = [0x08, 0x0A, 0x0C, 0x0E, 0x0E, 0x0E]
 FORK = 0xF4                     # the lines that join two figures to the one below
 
 
 WHITE = 0x0C                    # and in the sand, the line under a finished figure
 
 
-def colours(judge_lit, line=FORK):
+# The meaning of each, by the usual lists: 0 bad, 1 neutral, 2 good. The lists give some of them exceptions.
+GOOD = {"GREAT FORTUNE", "LESSER FORTUNE", "GAIN", "JOY", "THE GIRL", "WHITE", "THE DRAGON'S HEAD"}
+NEUTRAL = {"THE PEOPLE", "THE MEETING"}
+
+
+def good(figure):
+    return 2 if name(figure) in GOOD else 1 if name(figure) in NEUTRAL else 0
+
+
+PLACES = ["PAST", "NEXT", "JUDGE", "YOU"]
+
+
+def places(c):
+    """The four figures that are read, from a whole chart: the right Witness, the left one, the Judge, and the sixteenth"""
+    return [c[12], c[13], c[14], tuple(x ^ y for x, y in zip(c[0], c[14]))]
+
+
+def answer(c):
+    """The Judge and the two Witnesses, each BAD, NEUTRAL or MIXED, or GOOD"""
+    both = good(c[12]) + good(c[13])
+    return ["BAD", "NEUTRAL", "GOOD"][good(c[14])], "BAD" if both < 2 else "GOOD" if both > 2 else "MIXED"
+
+
+# The large figure: 107 lines, four rows 26 apart, each dot 22 lines high and four squares wide.
+BIGLINES, BIGSTEP, BIGDOT = 107, 26, 22
+BIGLOW = [84 - BIGSTEP * r for r in range(4)]
+BIGSQ = {1: [18], 0: [14, 22]}
+
+
+def big_colours():
+    out = [0] * BIGLINES
+    for r in range(4):
+        for i in range(BIGDOT):
+            out[BIGLOW[r] + i] = HUES[r] | [4, 4, 6, 6, 6, 8, 8, 8, 8, 10, 10, 10, 10, 10, 12, 12, 12, 12, 14, 14, 12, 10][i]
+    return out
+
+
+def colours(line=FORK):
     out = [0] * LINES
     for level in range(4):
         for row in range(4):
             for i in range(DOT):
-                shade = BRIGHT if judge_lit and level == 3 else SHADE
-                out[bottom(level, row) + i] = HUES[row] | shade[i]
+                out[bottom(level, row) + i] = HUES[row] | SHADE[i]
         if level < 3:
             for i in (2, 3):
                 out[bottom(level, 3) - i] = line

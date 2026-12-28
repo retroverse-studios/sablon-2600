@@ -1,12 +1,12 @@
 ; This cartridge's own routines in the fixed slice: what must run while the
 ; shield's RAM is in the window.
 ;
-;   ShKernel  the shield, and the two lines of words
+;   ShKernel  the picture, and the words under it, or all words
 ;   ShWipe    128 bytes of the shield's RAM, to nothing
 ;   RowOut    a line of playfield, to some lines of the RAM
 ;   FlyOut    the two rows of dots that slide, to the RAM
 ;   FarStr    half a line of words, from their slice
-;   FarSand   the marks in the sand, from their slice
+;   FarSand, FarRead  the marks in the sand, and the reading, each from its slice
 ;   Noise, Sound
 
 ; The shield's RAM: eight blocks of 128 bytes, one byte for each of 121 lines, the lowest first.
@@ -26,7 +26,15 @@ ShKernel
         bne .dark
         txa
         jmp ShGive
-.go     lda #RAM_SHIELD
+.go     bit view
+        bvc .pic
+        ldx #5                  ; no picture: all words
+        ldy #79
+        stx keep
+        lda #RAM_PIC
+        sta $3E
+        jmp .band
+.pic    lda #RAM_SHIELD
         sta $3E
         lda #5                  ; one copy, twice as wide
         sta NUSIZ0
@@ -38,7 +46,10 @@ ShKernel
         sta COLUP1
         sta WSYNC
         ldy #LINES-1
-        ldx SH_FLY,y
+        lda view
+        beq .chart
+        ldy #BIGLINES-1
+.chart  ldx SH_FLY,y
         lda SH_FLY+$80,y
         sta GRP1
         sta WSYNC
@@ -107,8 +118,15 @@ ShGive  sta WSYNC
         lda #RAM_PIC
         sta $3E
         ldx #2
-        stx keep
         ldy #15
+        lda view
+        beq AllWords
+        inx                     ; under a large figure there are three lines
+        ldy #22
+AllWords
+        stx keep
+        lda #RAM_PIC
+        sta $3E
         sta WSYNC
 .band   lda #0                  ; the row above may have ended in letters
         sta GRP0
@@ -121,7 +139,10 @@ ShGive  sta WSYNC
         sta COLUP0
         sta COLUP1
         lda BandEnd,x
-        sta third
+        bit view
+        bvc .few
+        lda AllEnd,x
+.few    sta third
         sta WSYNC
         sta WSYNC
 .row    lda COL0,y              ; 4
@@ -171,15 +192,16 @@ ShGive  sta WSYNC
             ECHO "the loop of the two lines of words crosses a page, at", .row
             ERR
         ENDIF
-        beq .band               ; always
+        jmp .band
 .out    sta WSYNC
         jmp HiEnd
-BandEnd .byte 0, 6
+BandEnd .byte 0, 6, 13
+AllEnd  .byte 0, 7, 25, 43, 61
 
-
-; ShWipe: block A of the shield's RAM, 0 to 7, to nothing.
+; ShWipe: block A of RAM bank X, 0 to 7, to nothing.
         SUBROUTINE
-ShWipe  lsr
+ShWipe  stx $3E
+        lsr
         tax
         lda #0
         ror
@@ -187,8 +209,6 @@ ShWipe  lsr
         txa
         ora #>[SH_PF+WOFF]
         sta wp+1
-        lda #RAM_SHIELD
-        sta $3E
         lda #0
         ldy #127
 .c      sta (wp),y
@@ -241,25 +261,29 @@ FlyOut  lda #RAM_SHIELD
         FLY 1
         jmp AsBack
 
-; FarStr: 12 characters at tptr, in the slice of the words, to column tcol and row trow.
+; FarStr: 12 characters at tptr, in slice wslice, to column tcol and row trow.
         SUBROUTINE
 FarStr  lda #12
         sta tlen
-        lda #SL_SAY
-        sta curslice
-        sta $3F
+        lda curslice
+        pha
+        lda wslice
+        jsr InSlice
         jsr DrawStr
-Home    lda #SL_MENU
-        sta curslice
+        pla
+InSlice sta curslice
         sta $3F
         rts
 
 ; FarSand: a frame of the marks in the sand, in their slice.
+; FarRead: and of the reading.
 FarSand lda #SL_SAND
-        sta curslice
-        sta $3F
-        jsr SandWork
-        jmp Home
+        bne .far                ; always
+FarRead lda #SL_READ
+.far    jsr InSlice
+        jsr $F000
+        lda #SL_MENU
+        beq InSlice             ; always
 
         SUBROUTINE
 Noise   sta loud                ; A how loud, X what kind, Y how high

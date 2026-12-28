@@ -4,7 +4,7 @@ A geomancy toy for the Atari 2600. Tap some marks in the sand without counting t
 
 **[Its page](https://sablon-2600.retroverse.studio/)**, where the machine is still under a dust sheet.
 
-**Status, 2026-12-29:** it can be built and played as far as the Judge. You poke sixteen rows of marks in the sand, and the console makes four figures of them, makes four more by stacking their rows, adds them up in pairs and shows the Judge. The readings are still to come. See the [brief](BRIEF.md) for the plan and the [journal](JOURNAL.md) for how it goes.
+**Status, 2026-12-29:** it can be built and played, from the sand to a whole reading. You poke sixteen rows of marks in the sand, and the console makes four figures of them, makes four more by stacking their rows, adds them up in pairs shows the Judge and reads it. The QR code, the title screen, the page about how it works and the manual are still to come. See the [brief](BRIEF.md) for the plan and the [journal](JOURNAL.md) for how it goes.
 
 ## Building it
 
@@ -16,7 +16,18 @@ In Stella the space bar is fire, and the arrow keys are the stick.
 
 - **In the sand.** Tap fire to poke marks. Stop, and the row ends by itself after three quarters of a second, or at once if you push the stick down. Hold the stick to the right to have the console do the poking.
 - **In the chart.** Fire stops it, and starts it again. The stick to the left goes back a step and to the right goes on a step, with the sum in words and white dots on the two rows it was made from. Hold it to go quickly. From the Judge, the stick to the left goes back into the sums.
-- **At the Judge.** Fire begins again, and so does RESET at any time: F2 in Stella (Fn+F2 on a Mac laptop).
+- **The reading.** At the Judge, fire turns to the reading, a page for each of four figures, and fire or the stick to the right turns the pages. To the left turns back, as far as the chart. The last page has all of it, and an answer to your question. Fire there begins a new one, and so does RESET at any time: F2 in Stella (Fn+F2 on a Mac laptop).
+
+## The reading
+
+| Place | Which figure | What it is about |
+| --- | --- | --- |
+| PAST | the right Witness | what is behind the question |
+| NEXT | the left Witness | what is in front of it |
+| JUDGE | the Judge | the answer |
+| YOU | the Judge and your first figure, added | how it leaves you |
+
+The answer in a few words comes from an old rule about good and bad figures. A good Judge with good Witnesses is an easy yes. With bad ones it comes the hard way. A bad Judge with good Witnesses does not last. The words are in [`words/`](words/), and which figures count as good is in [`tools/shield.py`](tools/shield.py).
 
 The sums are exact, and the console does them. The meanings belong to the tradition. It is for fun: there is no scientific evidence that it tells anybody anything, and nothing here predicts anything.
 

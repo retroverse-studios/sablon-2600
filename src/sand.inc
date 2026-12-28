@@ -24,7 +24,8 @@ SandWork
         and #$20                ; down ends the row at once
         beq .up
         lda marks
-        bne RowEnd
+        beq .up
+        jmp RowEnd
 .up     asl tap
         bcs Poke
         lda marks               ; an empty row waits for ever
@@ -34,7 +35,8 @@ SandWork
         inc idle
         lda idle
         cmp #STOPPED
-        bcs RowEnd
+        bcc .r
+        jmp RowEnd
 .r      rts
 .hold   lda #0
         sta idle
@@ -50,9 +52,27 @@ SandWork
         lsr
         bcs .r
         dec auto
-        beq RowEnd
+        bne Poke
+        jmp RowEnd
 ; falls through
-Poke    lda #0
+Poke    lda row                 ; the first of all: how a row ends, instead of the question
+        ora marks
+        bne .told
+        lda #<SdPoke
+        sta one
+        lda #>SdPoke
+        sta one+1
+        lda #<[SdPoke+24]
+        sta two
+        lda #>[SdPoke+24]
+        sta two+1
+        lda #$1C
+        sta ink+1
+        lda #$0E
+        sta ink
+        lda #4
+        sta whalf
+.told   lda #0
         sta idle
         jsr NextSq
         jsr Light
