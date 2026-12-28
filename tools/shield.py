@@ -63,7 +63,10 @@ BRIGHT = [0x08, 0x0A, 0x0C, 0x0E, 0x0E, 0x0E]
 FORK = 0xF4                     # the lines that join two figures to the one below
 
 
-def colours(judge_lit):
+WHITE = 0x0C                    # and in the sand, the line under a finished figure
+
+
+def colours(judge_lit, line=FORK):
     out = [0] * LINES
     for level in range(4):
         for row in range(4):
@@ -72,5 +75,5 @@ def colours(judge_lit):
                 out[bottom(level, row) + i] = HUES[row] | shade[i]
         if level < 3:
             for i in (2, 3):
-                out[bottom(level, 3) - i] = FORK
+                out[bottom(level, 3) - i] = line
     return out

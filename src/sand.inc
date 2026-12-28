@@ -205,8 +205,36 @@ Count   lda row
         tay
         ldx #1
         jsr RowOut
+        jsr Under
         ldx #14
         bne Hurry               ; always
+
+; Under: a line under a figure that is done, but for the last.
+Under   lda row
+        and #3
+        cmp #3
+        bne .no
+        ldy row
+        cpy #15
+        beq .no
+        ldx #5
+        lda #$FF
+.l      sta line6,x
+        dex
+        bpl .l
+        lda #$E0                ; squares 1 to 38, as wide as the marks and the figures
+        sta line6
+        lda #$7F
+        sta line6+5
+        lda #$F0                ; four squares in this byte, the high bits
+        sta line6+3
+        lda SdBottom,y
+        sec
+        sbc #3
+        tay
+        ldx #2
+        jmp RowOut
+.no     rts
 
 NextRow ldx row
         cpx #15

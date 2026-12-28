@@ -18,7 +18,10 @@ SAY = {
     "TITLE": ("SABLON", "FIRE: MAKE YOUR MARKS"),
     "POKE": ("FIRE: POKE SOME MARKS", "STOP, AND THE ROW ENDS"),
     "SAND": ("YOUR FOUR FIGURES", "FIRE: STOP AND LOOK"),
-    "TURN": ("TURN THEM ON THEIR SIDE", "TO MAKE FOUR MORE"),
+    "STACK": ("STACK THE RED ROWS", "THE RIGHT ONE ON TOP"),       # a Daughter: the same row of all four Mothers
+    "STACK1": ("STACK THE YELLOW ROWS", "THE RIGHT ONE ON TOP"),
+    "STACK2": ("STACK THE BLUE ROWS", "THE RIGHT ONE ON TOP"),
+    "STACK3": ("STACK THE GREEN ROWS", "THE RIGHT ONE ON TOP"),
     "ADD": ("ADD EACH PAIR TOGETHER", "ODD IS ONE, EVEN IS TWO"),
     "PAUSE": ("PAUSED. FIRE: GO ON", "STICK: BACK OR FORWARD"),
     "22": ("2 + 2 = 4", "EVEN, SO TWO DOTS"),      # the figure on the left, then the one on the right
@@ -95,7 +98,8 @@ def main(out):
             f.write(f"        .byte {quoted(line(a))} ; {a}\n        .byte {quoted(line(b))} ; {b}\n")
     with open(os.path.join(out, "colours.inc"), "w") as f:
         f.write("; made by tools/data.py. Do not edit. The colour of each line of the shield, the lowest first.\n")
-        f.write("Plain\n" + row(S.colours(False)) + "Lit\n" + row(S.colours(True)))
+        f.write("Plain\n" + row(S.colours(False)) + "Lit\n" + row(S.colours(True))
+                + "InSand\n" + row(S.colours(False, S.WHITE)))
 
 
 if __name__ == "__main__":

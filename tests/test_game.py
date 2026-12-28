@@ -60,6 +60,9 @@ def sand(rows):
             light(out, 38 - 4 * (i // 2) - i % 2, range(low + 1, low + 5))
         for x in ([2] if marks % 2 else [1, 3]):
             light(out, x, range(low, low + S.DOT))
+        if n in (3, 7, 11):                     # a line under a finished figure
+            for x in range(1, 39):
+                light(out, x, (low - 2, low - 3))
     return out
 
 
@@ -78,9 +81,13 @@ def white(figs, step):
     return [(S.bottom(S.LEVEL[f], r), 4 * S.MIDDLE[f] - 5, 0x30 if figs[f][r] else 0xCC) for f, r in source(step - 1)]
 
 
+def stack(daughter):
+    return data.SAY["STACK" + (str(daughter) if daughter else "")]
+
+
 def words(figs, step):
     if step <= TURNS:
-        return data.SAY["TURN"]
+        return stack(max(0, step - 1) // 2)
     a, b = (1 if figs[f][r] else 2 for f, r in source(step - 1))
     return data.SAY[f"{b}{a}"]
 
@@ -234,6 +241,11 @@ def play(seed):
     want = S.chart(mothers)
     poke(g, rng, bad, mothers)
     if seed < 2:
+        for d in range(4):
+            g.until(lambda: g.z("step") == 2 * d and g.z("state") == RUN, 900)
+            g.until(lambda: not g.z("whalf"))
+            if g.said() != stack(d):
+                bad.append(f"stacking {d}: {g.said()}")
         g.until(lambda: g.z("step") == TURNS, 900)
         g.until(lambda: not g.z("whalf"))
         if g.said() != data.SAY["ADD"]:

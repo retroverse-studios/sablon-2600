@@ -4,7 +4,7 @@ A geomancy toy for the Atari 2600. Tap some marks in the sand without counting t
 
 **[Its page](https://sablon-2600.retroverse.studio/)**, where the machine is still under a dust sheet.
 
-**Status, 2026-12-29:** it can be built and played as far as the Judge. You poke sixteen rows of marks in the sand, and the console makes four figures of them, turns them, adds them up in pairs and shows the Judge. The readings are still to come. See the [brief](BRIEF.md) for the plan and the [journal](JOURNAL.md) for how it goes.
+**Status, 2026-12-29:** it can be built and played as far as the Judge. You poke sixteen rows of marks in the sand, and the console makes four figures of them, makes four more by stacking their rows, adds them up in pairs and shows the Judge. The readings are still to come. See the [brief](BRIEF.md) for the plan and the [journal](JOURNAL.md) for how it goes.
 
 ## Building it
 

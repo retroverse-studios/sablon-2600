@@ -25,3 +25,8 @@
 - The brief wanted the instant of each tap to count too, because people do not tap at random. That was dropped. What is on the screen has to be the whole of the reason.
 - Holding the stick to the right has the console do the tapping, for anybody in a hurry.
 - The test found two faults that could not be seen easily: RESET cleared a little too much memory, and white dots were left behind if the stick was held to the very end.
+
+**Not a turn, 2026-12-29.** Michael liked it, and tilted his head to check that the second four figures were the first four on their side. They did not look it, and he was right. The words were wrong and the dots were not.
+
+- Each of the second four takes one row from every one of the first four: the four red rows stacked, then the four yellow, the blue and the green, with the rightmost figure's row on top. It swaps rows for columns across all four figures together. No single figure turns over. The cartridge now says STACK THE RED ROWS / THE RIGHT ONE ON TOP, and so on.
+- He asked for more space or a white line between the figures in the sand. There is a white line under each of the first three when it is finished.

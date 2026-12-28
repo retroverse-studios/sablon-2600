@@ -1,6 +1,6 @@
 ; game.inc: the game. The kit's room 0. The marks in the sand are in sand.inc.
 ;
-; Four figures of dots come from the sand. Turned on their side they make four more, and
+; Four figures of dots come from the sand. Row 1 of each, stacked, is a fifth, and so on to four more, and
 ; then each pair is added, a row at a time, until one figure is left: the
 ; Judge. Every sum is done before anything is shown, and what is seen is
 ; those sums being uncovered, in 36 steps. Fire stops and goes on again, and the stick
@@ -62,7 +62,11 @@ GaWork  cmp #0
         ldx #<Plain             ; the Judge's dots shine and go dim
         ldy #>Plain
         lda state
-        cmp #S_JUDGE
+        cmp #S_POKE
+        bne .chart
+        ldx #<InSand
+        ldy #>InSand
+.chart  cmp #S_JUDGE
         bne .plain
         lda clock
         and #$20
@@ -304,8 +308,7 @@ Sand    lda clock
         bne .r
         lda #0
         sta step
-        ldx #SAY_TURN
-        jsr Tell
+        jsr Stack
         lda #S_RUN
         jmp Go
 
@@ -379,12 +382,18 @@ Run     lda joy
         lda moving
         bne .words
         jsr Hide
-.words  ldx #SAY_TURN
-        lda step
+.words  lda step
         cmp #TURNS
-        bcc .tell
+        bcc Stack
         ldx #SAY_ADD
-.tell   jmp Tell
+        jmp Tell
+
+; Stack: the words for the Daughter that step A belongs to.
+Stack   lsr
+        clc
+        adc #SAY_STACK
+        tax
+        jmp Tell
 
 .stick  ldx held                ; a push is one step. Held, it goes quickly
         inc held
@@ -468,7 +477,12 @@ Land    lda step
         bne .not
         jmp ToJudge
 .not    cmp #TURNS
-        bne .r
+        bcs .add
+        lsr                     ; two steps to a Daughter
+        bcs .r
+        lda step
+        jmp Stack
+.add    bne .r
         lda #0
         sta clock
         ldx #SAY_ADD
@@ -477,11 +491,12 @@ Land    lda step
 
 ; Explain: the sum that was the last step, in words.
         SUBROUTINE
-Explain ldx #SAY_TURN
-        lda step
-        cmp #TURNS+1
-        bcc .tell
+Explain lda step
+        beq .stack
+        sec
         sbc #1
+        cmp #TURNS
+        bcc .stack
         jsr At
         jsr Parent
         ldy row
@@ -498,7 +513,8 @@ Explain ldx #SAY_TURN
         lda #SAY_22
         adc keep
         tax
-.tell   jmp Tell
+        jmp Tell
+.stack  jmp Stack
 
 ; At: step A is row `row` of figure `who`. Carry is clear if it is a Daughter: then `who` is
 ; 0 to 3, and it is two rows, `row` and the next.
