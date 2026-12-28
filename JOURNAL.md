@@ -13,3 +13,15 @@
 - The first try joined them too fast to follow. Now they lie on top of each other for a moment before they become one dot or two, and the first figure is made more slowly than the next three.
 - It runs from right to left, as it did in Arabic and in the old European books.
 - Fire hurries it. The first version missed a quick press if dots were moving, and the test that plays the game found that.
+
+**Stop and look, 2026-12-29.** Michael tried it. He found it too fast, though probably fine once understood, and saw that no speed would suit everybody. He suggested a setting, or that fire should pause it and the stick go back and forward, so that people could check the sums. The second was built.
+
+- The chart is now 36 steps, and any of them can be undone. A step back or forward says its sum ("2 + 1 = 3 / ODD, SO ONE DOT") and puts white dots on the two rows it came from.
+- By itself it takes about 22 seconds, where it took about 14, with more time on the first figure of each kind.
+- The colours mean nothing in the sums. They are there so that a row can be followed.
+
+**The sand.** The four figures now come from the player. Sixteen rows, a tap for each mark, and a row ends when the tapping stops. Then the marks are joined in twos, so one left over can be seen and not only read about.
+
+- The brief wanted the instant of each tap to count too, because people do not tap at random. That was dropped. What is on the screen has to be the whole of the reason.
+- Holding the stick to the right has the console do the tapping, for anybody in a hurry.
+- The test found two faults that could not be seen easily: RESET cleared a little too much memory, and white dots were left behind if the stick was held to the very end.

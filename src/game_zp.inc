@@ -32,3 +32,8 @@ goesx   ds 4                    ; what is added to each every frame
 goesy   ds 4
 shape   ds 2                    ; what each looks like
 shown   ds 2                    ; which lines they were last drawn on. Over 127 is nowhere
+
+next    ds 1                    ; the state that follows S_CLEAN
+step    ds 1                    ; steps of the chart that are done, 0 to 36
+paused  ds 1                    ; 0, or $80 to stay, or $40 to stay when this step is done
+held    ds 1                    ; how long the stick has been held, for the chart

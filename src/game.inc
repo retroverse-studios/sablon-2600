@@ -1,16 +1,20 @@
-; game.inc: the whole game so far. The kit's room 0.
+; game.inc: the game. The kit's room 0. The marks in the sand are in sand.inc.
 ;
-; Fire makes four figures of dots. Turned on their side they make four more, and
+; Four figures of dots come from the sand. Turned on their side they make four more, and
 ; then each pair is added, a row at a time, until one figure is left: the
 ; Judge. Every sum is done before anything is shown, and what is seen is
-; those sums being uncovered. Fire again, while it goes on, uncovers the rest at once.
+; those sums being uncovered, in 36 steps. Fire stops and goes on again, and the stick
+; goes back or forward a step.
 
-S_CLEAN = 0                     ; the RAM is being cleared. The kernel draws nothing
+S_CLEAN = 0                     ; the RAM is being cleared, for state `next`. The kernel draws nothing
 S_TITLE = 1
-S_SAND  = 2                     ; the first four figures, a row at a time
-S_TURN  = 3                     ; the next four: the same dots, read across
-S_ADD   = 4                     ; the other seven
+S_POKE  = 2                     ; marks in the sand
+S_SAND  = 3                     ; the first four figures come to the chart, a row at a time
+S_RUN   = 4                     ; the other eleven: `step`
 S_JUDGE = 5
+
+TURNS   = 8                     ; steps 0 to 7 make the Daughters, two rows each,
+STEPS   = 36                    ; and 8 to 35 the other seven, one row each
 
 MOTHERS = 4                     ; figures 0 to 3, 4 to 7 the Daughters,
 CHILD   = 8                     ; and 8 to 14, each from two above it
@@ -30,6 +34,9 @@ GaInit  lda #$5A                ; when fire is pressed decides the rest
         sta loud
         sta whalf
         sta qn
+        sta paused
+        lda #S_TITLE
+Wipe    sta next                ; clear the screen, and then state A
         lda #S_CLEAN
 ; falls through
 Go      sta state               ; begin state A
@@ -79,7 +86,8 @@ GaWork  cmp #0
         bcc .play
         lda state
         beq .play
-        jsr Begin
+        jsr Begin               ; and nothing more this frame: its clock is 0
+        jmp Words
 .play   jsr Play
 ; falls through
 
@@ -130,10 +138,7 @@ Tell    lda SayUp,x
         rts
 
         SUBROUTINE
-Play    lda moving              ; something is sliding: nothing else happens
-        beq .rest
-        jmp Slide
-.rest   lda qn                  ; or a row is to be drawn again
+Play    lda qn                  ; a row is to be drawn again: nothing else happens
         beq .free
         dec qn
         ldx qat
@@ -141,15 +146,15 @@ Play    lda moving              ; something is sliding: nothing else happens
         jmp DrawRow
 .free   lda land                ; what slid here has been drawn in by now
         beq .state
-        jsr Hide
+        jsr Mark
 .state  ldx state
         lda PlayHi,x
         pha
         lda PlayLo,x
         pha
         rts
-PlayLo  .byte <(Clean-1), <(Title-1), <(Sand-1), <(Turn-1), <(Add-1), <(Judged-1)
-PlayHi  .byte >(Clean-1), >(Title-1), >(Sand-1), >(Turn-1), >(Add-1), >(Judged-1)
+PlayLo  .byte <(Clean-1), <(Title-1), <(FarSand-1), <(Sand-1), <(Run-1), <(Judged-1)
+PlayHi  .byte >(Clean-1), >(Title-1), >(FarSand-1), >(Sand-1), >(Run-1), >(Judged-1)
 
 ; Fresh: carry set if fire was pressed since the last time anybody asked.
 Fresh   asl tap                 ; and that leaves it 0
@@ -162,8 +167,11 @@ Clean   ldx clock               ; 1 to 8 the RAM, 9 to 11 the forks
         dex
         txa
         jmp ShWipe
-.fork   cpx #12
-        bcs ToTitle
+.fork   lda next
+        cmp #S_POKE
+        beq ToPoke
+        cpx #12
+        bcs .next
         lda Times6-9,x
         tay
         ldx #0
@@ -177,35 +185,42 @@ Clean   ldx clock               ; 1 to 8 the RAM, 9 to 11 the forks
         ldy ForkAt-9,x
         ldx #2
         jmp RowOut
+.next   cmp #S_TITLE
+        beq ToTitle
+        ldx #SAY_SAND
+        jsr Tell
+        lda #S_SAND
+        jsr Go
+        ldx #0
+        beq Sums                ; always
 Times6  .byte 0, 6, 12
+
+ToPoke  ldx #SAY_POKE
+        jsr Tell
+        lda #$FF                ; the row before the first is over
+        sta row
+        sta goesx+3
+        lda #S_POKE
+        jmp Go
 
 ToTitle ldx #SAY_TITLE
         jsr Tell
         lda #S_TITLE
         jsr Go
+; falls through
+; Chart: any four figures, and all that comes of them, all on the screen.
+        SUBROUTINE
+Chart   ldx #3
+.any    lda rnd,x
+        and #$0F
+        sta figs,x
+        dex
+        bpl .any
         ldx #$F0
 ; falls through
-; Chart: any four figures, and all that comes of them. X is $F0 to have it all on the screen, 0 for none.
+; Sums: the other eleven figures, from the first four. X is $F0 to have it all on the screen, 0 for none.
         SUBROUTINE
-Chart   stx third
-        lda rnd
-        and #$0F
-        sta figs
-        lda rnd
-        lsr
-        lsr
-        lsr
-        lsr
-        sta figs+1
-        lda rnd+1
-        and #$0F
-        sta figs+2
-        lda rnd+1
-        lsr
-        lsr
-        lsr
-        lsr
-        sta figs+3
+Sums    stx third
         ldy #0                  ; Daughter Y: row Y of each Mother in turn, down the page
 .girl   ldx #0
         stx keep
@@ -255,40 +270,22 @@ Title   jsr Fresh
         bcc .r
         lda #0
         sta clock
-        ldx #$F0
         jmp Chart
 .r      rts
 
         SUBROUTINE
 Begin   jsr Hide
-        ldx #SAY_SAND
-        jsr Tell
-        lda #S_SAND
-        jsr Go
-        ldx #0
-        jmp Chart
-
-; Skip: carry set if fire was pressed to have it over with, and it is.
-        SUBROUTINE
-Skip    jsr Fresh
-        bcc .r
-        ldx #JUDGE
-.see    lda figs,x
-        ora #$F0
-        sta figs,x
+        sta paused
+        ldx #3
+.none   sta figs,x
         dex
-        bpl .see
-        jsr Hide
-        jsr AllRows
-        jsr ToJudge
-        sec
-.r      rts
+        bpl .none
+        lda #S_POKE
+        jmp Wipe
 
         SUBROUTINE
-Sand    jsr Skip
-        bcs .r
-        lda clock
-        cmp #6
+Sand    lda clock
+        cmp #8
         bcc .r
         lda #0
         sta clock
@@ -298,7 +295,7 @@ Sand    jsr Skip
         ldx who
         jsr Uncover
         inc row
-        rts
+.r      rts
 .next   lda #0
         sta row
         inc who
@@ -306,12 +303,11 @@ Sand    jsr Skip
         cmp #MOTHERS
         bne .r
         lda #0
-        sta who
+        sta step
         ldx #SAY_TURN
         jsr Tell
-        lda #S_TURN
+        lda #S_RUN
         jmp Go
-.r      rts
 
 ; Uncover: row `row` of figure X is on the screen from now on, with a sound that says odd or even.
         SUBROUTINE
@@ -342,76 +338,271 @@ Again   lda Level,x
         sta qn
         rts
 
-HOLD    = 5                     ; frames the two rows lie together before they are one
+; Cover: and off it again.
+Cover   ldy row
+        lda SeenBit,y
+        eor #$FF
+        and figs,x
+        sta figs,x
+        jmp Again
+
+HOLD    = 12                    ; frames the two rows lie together before they are one. An even number
 PAUSE   = 60                    ; frames to read the words before anything moves
 
-; Turn: rows `row` and the next of Daughter `who`, each from that row's Mother.
+; Run: the 36 steps. `paused` is 0 to go on, $80 to stay, and $40 to stay after this step.
         SUBROUTINE
-Turn    jsr Skip
-        bcs .r
-        lda clock
+Run     lda joy
+        and #$C0
+        bne .stick
+        sta held
+        jsr Fresh
+        bcs .fire
+        bit paused
+        bmi .r
+        lda moving
+        beq .send
+        jmp Slide
+.send   lda clock
         cmp #PAUSE
         bcc .r
-        lda land
-        beq .send
+        jmp Send
 .r      rts
-.send   ldx #0
-.both   stx third               ; sprite X: Mother row+X's row `who`
-        txa
-        clc
-        adc row
-        tax
-        ldy who
-        lda figs,x
-        jsr Dots
-        ldy who                 ; from there, on level 0,
-        lda Bottom,y
-        ldy Middle,x
-        jsr From
-        lda third               ; to Daughter `who`'s row row+X
-        clc
-        adc row
-        tay
-        lda Bottom,y
+
+.fire   lda paused
+        bne .goon
+        lda #$80
+        sta paused
+        ldx #SAY_PAUSE
+        jmp Tell
+.goon   lda #0
+        sta paused
+        lda moving
+        bne .words
+        jsr Hide
+.words  ldx #SAY_TURN
+        lda step
+        cmp #TURNS
+        bcc .tell
+        ldx #SAY_ADD
+.tell   jmp Tell
+
+.stick  ldx held                ; a push is one step. Held, it goes quickly
+        inc held
+        cpx #0
+        beq .push
+        cpx #24
+        bcc .r
+        lda #18
+        sta held
+.push   lda #$80
+        sta paused
+        bit joy
+        bpl Back
+        lda moving              ; to the right: what is on its way arrives
+        bne .land
+        lda step
+        cmp #STEPS
+        bcs .judge
+        cpx #0                  ; held: there at once
+        bne .land
+        lsr paused              ; $40
+        jmp Send
+.land   jmp Land
+.judge  jmp ToJudge
+
+; Back: the last step is taken away, or the one that is half done.
+        SUBROUTINE
+Back    lda moving
+        bne .shown
+        lda step
+        beq .shown
+        dec step
+        lda step
+        jsr At
         ldx who
-        ldy Middle+MOTHERS,x
-        ldx third
-        jsr To
+        bcs .one
         inx
-        cpx #2
-        bne .both
-        lda #16+HOLD
+        inx
+        inx
+        inx
+        jsr Cover
+        inc row
+        jsr Cover
+        dec qat
+        inc qn
+        bne .shown              ; always
+.one    jsr Cover
+.shown  lda #0
         sta moving
+        inc land                ; the marks for the step before, when this is drawn
+        jmp Explain
+
+; Land: the step is done.
+        SUBROUTINE
+Land    lda step
+        jsr At
+        ldx who
+        bcs .one
+        inx
+        inx
+        inx
+        inx
+        jsr Uncover
+        inc row
+        jsr Uncover
+        dec qat
+        inc qn
+        bne .shown              ; always
+.one    jsr Uncover
+.shown  lda #0
+        sta moving
+        inc land
+        inc step
+        lda paused
+        beq .run
+        lda #$80
+        sta paused
+        bne Explain             ; always
+.run    lda step
+        cmp #STEPS
+        bne .not
+        jmp ToJudge
+.not    cmp #TURNS
+        bne .r
+        lda #0
+        sta clock
+        ldx #SAY_ADD
+        jmp Tell
+.r      rts
+
+; Explain: the sum that was the last step, in words.
+        SUBROUTINE
+Explain ldx #SAY_TURN
+        lda step
+        cmp #TURNS+1
+        bcc .tell
+        sbc #1
+        jsr At
+        jsr Parent
+        ldy row
+        lda figs+1,x            ; the one on the left is said first
+        and RowBit,y
+        cmp #1
+        lda #0
+        rol
+        sta keep
+        lda figs,x
+        and RowBit,y
+        cmp #1
+        rol keep
+        lda #SAY_22
+        adc keep
+        tax
+.tell   jmp Tell
+
+; At: step A is row `row` of figure `who`. Carry is clear if it is a Daughter: then `who` is
+; 0 to 3, and it is two rows, `row` and the next.
+        SUBROUTINE
+At      cmp #TURNS
+        bcs .add
+        lsr
+        sta who
+        lda #0
+        rol
+        asl
+        sta row
+        rts
+.add    sbc #TURNS
+        pha
+        and #3
+        sta row
+        pla
+        lsr
+        lsr
+        clc
+        adc #CHILD
+        sta who
+        sec
         rts
 
-; Add: row `row` of figure `who`, from the same row of the two above it.
-        SUBROUTINE
-Add     jsr Skip
-        bcs .r
-        lda clock
-        cmp #PAUSE
-        bcc .r
-        lda land
-        beq .send
-.r      rts
-.send   ldx #0
-.both   stx third
-        lda who                 ; its parents are twice its number less 16, and the next
+; Parent: X is the first of the two figures that make figure `who`.
+Parent  lda who
         asl
         sec
         sbc #2*CHILD
+        tax
+        rts
+
+; Place: the sprites on the two rows that step A is made from.
+        SUBROUTINE
+Place   jsr At
+        ldx #0
+.both   stx third
+        lda who
+        cmp #CHILD
+        bcs .add
+        sta t0                  ; Mother row+X, her row `who`
+        txa
+        adc row
+        tax
+        bpl .got                ; always
+.add    lda row
+        sta t0
+        jsr Parent
+        txa
         clc
         adc third
         tax
-        ldy row
+.got    ldy t0
         lda figs,x
         jsr Dots
         lda Level,x
         jsr High
         ldy Middle,x
         jsr From
-        ldx who
-        lda Level,x
+        ldx third
+        inx
+        cpx #2
+        bne .both
+        rts
+
+; Mark: what slid is gone. If the chart is paused, white dots show what the last step was made from.
+        SUBROUTINE
+Mark    lda paused
+        beq .hide
+        lda step
+        beq .hide
+        sec
+        sbc #1
+        jsr Place
+        lda #0
+        sta land
+        jmp FlyOut
+.hide   jmp Hide
+
+; Send: begin a step.
+        SUBROUTINE
+Send    lda step
+        cmp #STEPS
+        bne .go
+        jmp ToJudge
+.go     jsr Place
+        ldx #0
+.both   stx third
+        lda who
+        cmp #CHILD
+        bcs .add
+        txa
+        adc row
+        sta t0
+        lda who
+        adc #MOTHERS
+        tax
+        bne .got                ; always
+.add    tax
+        lda row
+        sta t0
+.got    lda Level,x
         jsr High
         ldy Middle,x
         ldx third
@@ -419,16 +610,25 @@ Add     jsr Skip
         inx
         cpx #2
         bne .both
-        ldx who
-        lda Frames-CHILD,x
-        sta moving
+        jsr Slow
+        lda #32+HOLD
+        bcc .slow
+        lda #16+HOLD
+.slow   sta moving
         rts
-Frames  .byte 16+HOLD, 8+HOLD, 8+HOLD, 8+HOLD, 16+HOLD, 16+HOLD, 16+HOLD
 
-; High: the lowest line of row `row` on level A.
+; Slow: carry clear if this step is one to be followed: the first Daughter, or the first sum.
+Slow    lda step
+        cmp #2
+        bcc .r
+        sbc #TURNS
+        cmp #4
+.r      rts
+
+; High: the lowest line of row t0 on level A.
 High    asl
         asl
-        adc row
+        adc t0
         tay
         lda Bottom,y
         rts
@@ -487,66 +687,21 @@ To      sec
         bne .twice
         rts
 
-; Slide: a frame of it. In 8 frames instead of 16 it goes twice as far each time.
+; Slide: a frame of it. A slow one moves every other frame.
         SUBROUTINE
-Slide   jsr Skip
-        bcc .on
-        rts
-.on     lda moving
+Slide   lda moving
         cmp #HOLD+1
         bcc .still
-        jsr .step
-        ldx who
-        cpx #CHILD+1            ; the first is slow, to be followed. The next three are not
-        bcc .once
-        cpx #CHILD+4
-        bcs .once
-        jsr .step
-.once   jsr FlyOut
+        jsr Slow
+        bcs .on
+        lda moving
+        lsr
+        bcs .still
+.on     jsr .step
+        jsr FlyOut
 .still  dec moving
         bne .r
-        inc land
-        lda state
-        cmp #S_ADD
-        beq .add
-        ldx who                 ; two rows of Daughter `who` have come
-        inx
-        inx
-        inx
-        inx
-        jsr Uncover
-        inc row
-        jsr Uncover
-        inc row
-        dec qat
-        inc qn
-        lda row
-        cmp #4
-        bne .r
-        lda #0
-        sta row
-        inc who
-        lda who
-        cmp #4
-        bne .r
-        lda #CHILD
-        sta who
-        ldx #SAY_ADD
-        jsr Tell
-        lda #S_ADD
-        jmp Go
-.add    ldx who                 ; a row of figure `who`
-        jsr Uncover
-        inc row
-        lda row
-        cmp #4
-        bne .r
-        lda #0
-        sta row
-        inc who
-        lda who
-        cmp #JUDGE+1
-        beq ToJudge
+        jmp Land
 .r      rts
 .step   ldx #1
 .each   lda flyx,x
@@ -567,7 +722,11 @@ Slide   jsr Skip
         bpl .each
         rts
 
-ToJudge lda figs+JUDGE
+ToJudge lda #0
+        sta paused
+        lda #1                  ; the white dots go, if there are any
+        sta land
+        lda figs+JUDGE
         and #$0F
         tay
         ldx JudgeSay,y
@@ -580,17 +739,28 @@ ToJudge lda figs+JUDGE
         jmp Go
 
         SUBROUTINE
-Judged  inc clock               ; round and round, for the light
-        dec clock
-        jsr Fresh
-        bcc .r
+Judged  jsr Fresh
+        bcc .stay
         jmp Begin
-.r      lda clock
+.stay   lda joy                 ; back into the sums, to look
+        asl
+        bpl .no
+        lda held
+        bne .same
+        inc held
+        lda #S_RUN
+        jsr Go
+        lda #$80
+        sta paused
+        jmp Back
+.no     lda #0
+        sta held
+.same   lda clock               ; round and round, for the light
         cmp #128
-        bcc .same
+        bcc .r
         lda #0
         sta clock
-.same   rts
+.r      rts
 
 ; Hide: no dots are sliding.
         SUBROUTINE
@@ -601,8 +771,9 @@ Hide    lda #0
         sta shape+1
         lda shown
         bmi .r
-        jmp FlyOut
-.r      rts
+        jsr FlyOut
+.r      lda #0                  ; Begin uses it
+        rts
 
 ; DrawRow: row X of the screen, 0 to 15, from what is known of its figures.
         SUBROUTINE

@@ -18,12 +18,12 @@ You make four figures. Everything else is worked out from them, by adding, until
 ## On the Atari, *proposed*
 
 - **The sand.** Tap fire to poke marks, for as long as you like, in sixteen short rows. The player makes the numbers, with their own hand. No other machine here does that.
-- To be fair, a person's taps are not random. The odd or even also takes the instant of each tap, and the page says so.
+- To be fair, a person's taps are not random. *2026-12-29:* an earlier plan had the instant of each tap count as well. It was dropped, because then the marks on the screen would not agree with the answer. Only the number of marks counts, and anybody can check it. The page says so.
 - **The shield.** The old chart: eight figures along the top, then four, then two, then one, each made from the pair above. Watch the dots add up and fall.
 - A figure is four rows of one or two dots. The whole shield, fifteen figures, fits on one screen.
 - The Judge and the two Witnesses are read. Sixteen figures by four kinds of place is 64 short readings.
 - The link is four letters and numbers.
-- Size: a guess of 8K to 16K, not measured. The smallest after biorhythms. *2026-12-29:* the first screen fills under 4K, in a 32K cartridge, the least that the shared kit's tools take.
+- Size: a guess of 8K to 16K, not measured. The smallest after biorhythms. *2026-12-29:* the first screen fills under 4K, in a 32K cartridge (about 5K with the sand), the least that the shared kit's tools take.
 
 ## The big one, *proposed*
 

@@ -15,11 +15,22 @@ def square(x):
 
 
 SAY = {
-    "TITLE": ("SABLON", "FIRE: A NEW CHART"),
-    "SAND": ("FOUR FIGURES IN THE SAND", "FROM RIGHT TO LEFT"),
+    "TITLE": ("SABLON", "FIRE: MAKE YOUR MARKS"),
+    "POKE": ("FIRE: POKE SOME MARKS", "STOP, AND THE ROW ENDS"),
+    "SAND": ("YOUR FOUR FIGURES", "FIRE: STOP AND LOOK"),
     "TURN": ("TURN THEM ON THEIR SIDE", "TO MAKE FOUR MORE"),
     "ADD": ("ADD EACH PAIR TOGETHER", "ODD IS ONE, EVEN IS TWO"),
+    "PAUSE": ("PAUSED. FIRE: GO ON", "STICK: BACK OR FORWARD"),
+    "22": ("2 + 2 = 4", "EVEN, SO TWO DOTS"),      # the figure on the left, then the one on the right
+    "21": ("2 + 1 = 3", "ODD, SO ONE DOT"),
+    "12": ("1 + 2 = 3", "ODD, SO ONE DOT"),
+    "11": ("1 + 1 = 2", "EVEN, SO TWO DOTS"),
 }
+FULL = 16                       # marks a row can hold
+
+
+def counted(n):
+    return f"{n} MARK{'S' if n > 1 else ''}, " + ("ODD: 1 DOT" if n % 2 else "EVEN: 2 DOTS")
 
 
 def line(text):
@@ -69,6 +80,15 @@ def main(out):
         f.write("SayLo\n        .byte " + ",".join(f"<(Said+{48 * i})" for i in range(len(pairs))) + "\n")
         f.write("SayHi\n        .byte " + ",".join(f">(Said+{48 * i})" for i in range(len(pairs))) + "\n")
         f.write("SayUp\n" + row(ink(a) for a, b in pairs) + "SayDown\n" + row(ink(b) for a, b in pairs))
+        # and the second line for a row of 1 to 16 marks, two of them a pair
+        marks = 48 * len(pairs)
+        pairs += [(counted(n), counted(n + 1)) for n in range(1, FULL, 2)]
+    with open(os.path.join(out, "sandtab.inc"), "w") as f:
+        f.write("; made by tools/data.py. Do not edit. The sand's own copies.\n")
+        f.write("SdBit\n" + row(square(x)[0] for x in range(40)) + "SdByte\n" + row(square(x)[1] for x in range(40)))
+        f.write("SdBottom\n" + row(S.bottom(lv, r) for lv in range(4) for r in range(4)))
+        for half, mark in (("Lo", "<"), ("Hi", ">")):
+            f.write(f"SdSay{half}\n        .byte " + ",".join(f"{mark}(Said+{marks + 24 * n})" for n in range(FULL)) + "\n")
     with open(os.path.join(out, "say.inc"), "w") as f:
         f.write("; made by tools/data.py. Do not edit. The words: 24 characters a line, two lines at a time.\nSaid\n")
         for a, b in pairs:

@@ -6,6 +6,7 @@
 ;   RowOut    a line of playfield, to some lines of the RAM
 ;   FlyOut    the two rows of dots that slide, to the RAM
 ;   FarStr    half a line of words, from their slice
+;   FarSand   the marks in the sand, from their slice
 ;   Noise, Sound
 
 ; The shield's RAM: eight blocks of 128 bytes, one byte for each of 121 lines, the lowest first.
@@ -248,10 +249,17 @@ FarStr  lda #12
         sta curslice
         sta $3F
         jsr DrawStr
-        lda #SL_MENU
+Home    lda #SL_MENU
         sta curslice
         sta $3F
         rts
+
+; FarSand: a frame of the marks in the sand, in their slice.
+FarSand lda #SL_SAND
+        sta curslice
+        sta $3F
+        jsr SandWork
+        jmp Home
 
         SUBROUTINE
 Noise   sta loud                ; A how loud, X what kind, Y how high
