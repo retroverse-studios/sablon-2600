@@ -23,7 +23,7 @@ You make four figures. Everything else is worked out from them, by adding, until
 - A figure is four rows of one or two dots. The whole shield, fifteen figures, fits on one screen.
 - The Judge and the two Witnesses are read. Sixteen figures by four kinds of place is 64 short readings.
 - The link is four letters and numbers.
-- Size: a guess of 8K to 16K, not measured. The smallest after biorhythms.
+- Size: a guess of 8K to 16K, not measured. The smallest after biorhythms. *2026-12-29:* the first screen fills under 4K, in a 32K cartridge, the least that the shared kit's tools take.
 
 ## The big one, *proposed*
 
@@ -38,4 +38,6 @@ The shield with random figures, adding itself up. That is the picture that has t
 Found by searching on 2026-12-26, mostly in secondary pages. Check again at the source before any of it goes on a public page or into the cartridge.
 
 - Geomancy: [Princeton, step by step](https://www.princeton.edu/~ezb/geomancy/geostep.html), [geomantic figures](https://en.wikipedia.org/wiki/Geomantic_figures).
-- The English names of the figures, and the related ways of divining in West Africa: from memory, and not looked up yet.
+- The rows of dots in all sixteen figures, compared on 2026-12-29 with [Serena Powers' list](https://serenapowers.com/geomancy.html), and the names and the four elements with [geomantic figures](https://en.wikipedia.org/wiki/Geomantic_figures). The English names on the cartridge are ours, for the sense of the Latin.
+- How the chart is built, from right to left: [Arabic geomancy](https://en.wikipedia.org/wiki/Arabic_geomancy), 2026-12-29. The Princeton page did not open to a program that day.
+- The related ways of divining in West Africa: from memory, and not looked up yet.

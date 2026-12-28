@@ -1,27 +1,29 @@
 # How AI was used
 
-SABLON is made with the help of generative AI models. This page says what they did, what I did, and how the work is checked. It covers the work up to 2026-12-26: a brief and a page, and no cartridge yet.
+SABLON is made with the help of generative AI models. This page says what they did, what I did, and how the work is checked. It covers the work up to 2026-12-29: a brief, a page, and the first screen of the cartridge.
 
 ## What generative AI models did
 
 - **The brief.** Looked up the history, suggested the name and how it could work on the console, and wrote [`BRIEF.md`](BRIEF.md).
+- **The first screen.** Wrote the program, the tables, the words on the screen, the sounds and the tests.
 - **The page.** Wrote the words, the HTML, the styles and the script. An image model painted the cabinet and the dust sheets, from descriptions that a language model wrote.
 - **The documents.** Wrote the README, the journal and this page.
 
 ## What I did
 
-I asked what could follow NUMERON, ASTRON and ARCANON. When this one was suggested I asked for a brief, and I agreed to the name. I asked for every one to work on the Atari 2600.
+I asked what could follow NUMERON, ASTRON and ARCANON. When this one was suggested I asked for a brief, and I agreed to the name. I asked for every one to work on the Atari 2600. I chose this one to be built next, from three that were waiting.
 
 I have followed the Atari 2600 scene for years and I am not an expert on this machine. The people who worked out how to program it are.
 
 ## What AI did not make
 
-The fonts on the page are Limelight, by Eben Sorkin, and Alegreya Sans, by Juan Pablo del Peral. Geomancy came to Europe from the Arab world, where it is *ʿilm al-raml*, the science of the sand. The brief lists where the facts came from.
+The cartridge is built with [dasm](https://dasm-assembler.github.io/), on the 3E way of switching memory, which other people designed. The fonts on the page are Limelight, by Eben Sorkin, and Alegreya Sans, by Juan Pablo del Peral. Geomancy came to Europe from the Arab world, where it is *ʿilm al-raml*, the science of the sand. The brief lists where the facts came from.
 
 ## How the work is checked
 
-- There is no cartridge yet, so there is nothing to play. When there is, I will play it in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. I plan to try it on an UnoCart and a Wi-Fi cartridge too.
-- I check the work by playing it. I do not review the code line by line; automated checks will do that job, and this page will describe them.
+- I play every game in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. This one is at its first screen. I plan to try it on an UnoCart and a Wi-Fi cartridge too.
+- I check the work by playing it. I do not review the code line by line; the automated checks below do that job.
+- One program works out all 65,536 charts and finds that only eight figures can be the Judge, each from 8,192 charts. Another plays the cartridge by its joystick, and compares the fifteen figures, every line of the picture and the words with the rules. It also checks that every frame is 262 lines long.
 - The page was opened by a program at four screen sizes. It lifted the sheet and looked for errors.
 
 Mistakes may remain. If you find one, please [open an issue](https://github.com/retroverse-studios/sablon-2600/issues) or send a pull request.
