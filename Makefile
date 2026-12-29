@@ -50,8 +50,12 @@ site: $(ROM) site/report/data.js
 	node ../landing-kit/pages.mjs
 	node ../landing-kit/pages.mjs check
 
+# The book for beginners. It takes about ten seconds. Needs numpy, fonttools and pypdf as well, and pdftotext.
+book:
+	python3 book/make.py
+
 clean:
 	rm -rf build
 
-.PHONY: all test site clean
+.PHONY: all test site book clean
 .DELETE_ON_ERROR:

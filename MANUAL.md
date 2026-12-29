@@ -177,6 +177,8 @@ Most of them come in pairs, and one of the pair is the other upside down. Great 
 
 ## Where it comes from
 
+There is more of this in [the book for beginners](https://sablon-2600.retroverse.studio/sablon-book.pdf), with Aladdin in it, and a man who yawns.
+
 **The science of the sand.** In Arabic it is *'ilm al-raml*, which means that. People made the lines of dots in sand, with a finger or a stick, and crossed them off in twos. It most likely began among Arabic speakers. Nobody knows when, or exactly where.
 
 There is a story about it. Idris was drawing in the sand because he was bored. A stranger came by, asked what he was doing, and told him what each figure meant. The stranger was the angel Jibril. So the story has somebody poking the sand with nothing better to do.
@@ -185,7 +187,7 @@ There is a story about it. Idris was drawing in the sand because he was bored. A
 
 **Two poets knew it.** Dante begins the nineteenth canto of the *Purgatorio* at the cold hour before dawn, when the geomancers see their Great Fortune rise in the east. In *The Knight's Tale*, Chaucer puts two of the figures over the head of Mars, god of war. They are Puella and Rubeus: The Girl, and Red.
 
-**It has been done by machine before.** In 1241 or 1242 Muhammad ibn Khutlukh made an instrument with dials that came up with the dots for you. It was made in Egypt or Syria, and is now in the British Museum. This cartridge is about 785 years late.
+**It has been done by machine before.** In 1241 or 1242 Muhammad ibn Khutlukh made an instrument with dials that came up with the dots for you. His name says that he came from Mosul, in Iraq, and the instrument is in the British Museum. This cartridge is about 785 years late.
 
 **It is a computer.** Your four figures are sixteen choices of odd or even, which is two bytes. Everything else on the chart is worked out from those, by the same rule that a computer uses to add one bit to another and forget the carry. There are 65,536 charts, and the console could show you every one.
 

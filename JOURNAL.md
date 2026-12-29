@@ -62,3 +62,13 @@
 - The manual needed a good example, so sixteen numbers of marks were picked that gave one. It is a real chart from the cartridge, and the page says what was asked.
 
 **The sheet comes off, 2026-12-29.** Michael said yes to a page that plays it, like the other five have, and asked if there would be a beginner's book for this one too. There will. The cabinet is lit, the page has buttons for the stick and fire, and all sixteen figures are laid out on it.
+
+**A book for beginners, 2026-12-29.** Michael said to start it. *Digging things up* is 88 pages, for doing it with a stick or a pencil and no console at all.
+
+- **The sand is drawn by a program**, as a sheet of heights with a low light across it. Each figure is poked in it, at dawn if it is a good one and at dusk if it is bad. The jerboa was there first, and its tracks say what the figure means without any words. The first pokes looked like nuts and bolts, with flat sides.
+- **Michael's two questions are in it**, about whether the figures are turned on their sides and why the first one is added to the Judge. Anybody might ask those.
+- **Aladdin.** The magician finds the lamp by doing this, mothers and daughters and all. It is in the old translations and not in the pantomime.
+- **Ibn Khaldun** wrote down how it is done in 1377, and did not believe a word of it. He said that people with a real gift yawn first.
+- **What the sums turned up.** Fifteen places and sixteen figures, and only sixteen charts out of 65,536 have no figure twice. The one that is missing from all of them is The People, because the only way to make it is to add a figure to itself.
+- **A correction.** The manual said that the machine with dials was made in Egypt or Syria. The British Museum's page says that its maker's name points to Mosul, so the manual says that now.
+- What was left out for want of a good source is in [`book/TO-CHECK.md`](book/TO-CHECK.md).

@@ -4,7 +4,7 @@ A geomancy toy for the Atari 2600. Tap some marks in the sand without counting t
 
 **[Play it in your browser](https://sablon-2600.retroverse.studio/)**, or [download the cartridge](https://sablon-2600.retroverse.studio/sablon.bin).
 
-**Status, 2026-12-29:** it can be built and played, from the title to a whole reading. You poke sixteen rows of marks in the sand, and the console makes four figures of them, makes four more by stacking their rows, adds them up in pairs, shows the Judge and reads it. A QR code takes the reading to a phone. There is a [manual](MANUAL.md), and [a poster, a box and labels to print](https://sablon-2600.retroverse.studio/print.html). Its page plays it in a browser. A book for beginners is still to come. See the [brief](BRIEF.md) for the plan and the [journal](JOURNAL.md) for how it goes.
+**Status, 2026-12-29:** it can be built and played, from the title to a whole reading. You poke sixteen rows of marks in the sand, and the console makes four figures of them, makes four more by stacking their rows, adds them up in pairs, shows the Judge and reads it. A QR code takes the reading to a phone. There is a [manual](MANUAL.md), and [a poster, a box and labels to print](https://sablon-2600.retroverse.studio/print.html). Its page plays it in a browser. There is [a book for beginners](https://sablon-2600.retroverse.studio/sablon-book.pdf) too, in 88 pages, for doing it with a stick or a pencil. See the [brief](BRIEF.md) for the plan and the [journal](JOURNAL.md) for how it goes.
 
 ## Building it
 
@@ -43,7 +43,11 @@ SABLON is one of the Fortune Machines, with [NUMERON](https://github.com/retrove
 
 ## The page
 
-`site/report.html` and `site/report/` are the page for readings, and `site/print.html` is the page of things to print. The manual, the journal and the other documents are made into pages from their markdown by the studio's landing-kit. `site/index.html` is written by `tools/soon.py` in [fortune-machines](https://github.com/retroverse-studios/fortune-machines), so change it there.
+`site/report.html` and `site/report/` are the page for readings, and `site/print.html` is the page of things to print. The manual, the journal and the other documents are made into pages from their markdown by the studio's landing-kit. `site/index.html` is written by hand.
+
+## The book
+
+`make book` writes `site/sablon-book.pdf`. The words are in `book/figures.txt` and `book/pages.py`, and the sand is drawn by `book/sand.py`. The names, the sums and the cartridge's readings come from `tools/` and `words/`, so the book and the cartridge cannot disagree. It stops if a page is too long, or if a sentence about the sums is no longer true. [`book/TO-CHECK.md`](book/TO-CHECK.md) lists what was left out for want of a good source.
 
 ## Who made this, and how
 
