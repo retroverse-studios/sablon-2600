@@ -10,6 +10,7 @@ SABLON is made with the help of generative AI models. This page says what they d
 - **The manual.** Looked up the history and wrote it.
 - **The book for beginners.** Looked up more of the history, wrote the words, and wrote the program that lays out its pages, draws the charts and draws the sand. No image model was used for it.
 - **The box, the labels and the poster.** An image model painted the picture for the box and the labels, and [`art/README.md`](art/README.md) has the words it was given. A language model wrote those words, picked the picture from 20, and wrote the programs that do the lettering and draw the poster.
+- **The trailer.** Wrote the words and the program that plays the cartridge for it. An image model painted its three pictures, and [`art/README.md`](art/README.md) has the words. Other models made the voice and the music. It was made with [Trailerwright](https://github.com/retroverse-studios/trailerwright).
 - **The front page.** Wrote the words, the HTML, the styles and the script. An image model painted the cabinet and the dust sheets, from descriptions that a language model wrote.
 - **The documents.** Wrote the README, the journal and this page.
 

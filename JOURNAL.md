@@ -72,3 +72,5 @@
 - **What the sums turned up.** Fifteen places and sixteen figures, and only sixteen charts out of 65,536 have no figure twice. The one that is missing from all of them is The People, because the only way to make it is to add a figure to itself.
 - **A correction.** The manual said that the machine with dials was made in Egypt or Syria. The British Museum's page says that its maker's name points to Mosul, so the manual says that now.
 - What was left out for want of a good source is in [`book/TO-CHECK.md`](book/TO-CHECK.md).
+
+**A trailer, 2026-12-29.** Michael said yes to one. It is made with Trailerwright, like the others, and it waits for him to watch it. The game is an ordinary reading from the cartridge, and the paintings are a desert, a jerboa and a stone owl for the Judge.
