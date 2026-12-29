@@ -73,7 +73,7 @@
 - **A correction.** The manual said that the machine with dials was made in Egypt or Syria. The British Museum's page says that its maker's name points to Mosul, so the manual says that now.
 - What was left out for want of a good source is in [`book/TO-CHECK.md`](book/TO-CHECK.md).
 
-**A trailer, 2026-12-29.** Michael said yes to one. It is made with Trailerwright, like the others, and it waits for him to watch it. The game is an ordinary reading from the cartridge, and the paintings are a desert, a jerboa and a stone owl for the Judge.
+**A trailer, 2026-12-29.** Michael said yes to one. It is made with Trailerwright, like the others, and he watched it before it went on the page. The game is an ordinary reading from the cartridge, and the paintings are a desert, a jerboa and a stone owl for the Judge.
 
 **Colour on the title, 2026-12-29.** Michael saw the title in the trailer and asked for colour: a gradient in the name, a coloured animal and something different for the ground. It had been one sandy brown all over, apart from a rainbow for a moment after fire.
 

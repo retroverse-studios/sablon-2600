@@ -14,6 +14,7 @@ button, .go { display: inline-flex; align-items: center; justify-content: center
 button:hover { border-color: var(--light); }
 button:disabled { opacity: 0.5; cursor: default; }
 .go { background: var(--light); border-color: var(--light); color: #1c0f00; }
+.go.plain { background: none; color: var(--light); }
 .go:hover { filter: brightness(1.12); }
 .act { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem 1.3rem; }
 

@@ -17,6 +17,8 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="docs.css">
 <script>if (/^#\d{11}$/.test(location.hash)) location.replace("report.html" + location.hash);</script>
+<link rel="stylesheet" href="trailer/player.css">
+<script src="trailer/player.js" defer></script>
 </head>
 <body style="--light: #f0c896; --dark: #41241a">
 <nav class="bar">
@@ -27,13 +29,14 @@
   <a href="print.html">Print</a>
   <a href="ai-use.html">How made</a>
 </nav>
-<header>
+<header data-trailer-stage>
   <div class="words">
     <p class="kind">A geomancy toy for the Atari 2600</p>
     <h1>SABLON</h1>
     <p class="line">Tap some marks in the sand without counting them. Odd makes one dot and even makes two. Four rows of dots make a figure.</p>
     <p class="state">Ask it something. It answers yes, no or something in between, and shows its working.</p>
-    <p class="act"><a class="go" href="#play">Poke the sand</a><a href="manual.html">Read the manual</a></p>
+    <p class="act"><a class="go" href="#play">Poke the sand</a><a href="manual.html">Read the manual</a>
+<!-- trailer --><a class="go plain" data-poster="trailer/sablon.jpg" data-trailer data-captions="trailer/sablon.vtt" href="trailer/sablon.mp4" aria-label="Watch the SABLON trailer, 52 seconds">Watch the trailer <span class="rv-time">0:52</span></a><!-- /trailer --></p>
   </div>
   <div class="stand" id="stand"><img src="img/sablon.webp" width="520" height="1090" alt="Painting: an old penny arcade machine, lit from inside"></div>
 </header>
