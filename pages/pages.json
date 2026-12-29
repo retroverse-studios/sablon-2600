@@ -1,0 +1,11 @@
+{
+  "repo": "https://github.com/retroverse-studios/sablon-2600",
+  "pages": [
+    { "from": "MANUAL.md", "to": "manual.html", "toc": 2, "pdf": true,
+      "description": "The manual for SABLON, geomancy for the Atari 2600: how to poke the sand, how the figures add up, what the sixteen of them mean, and where it all comes from." },
+    { "from": "AI-USE.md", "to": "ai-use.html" },
+    { "from": "JOURNAL.md", "to": "journal.html" },
+    { "from": "BRIEF.md", "to": "brief.html" },
+    { "from": "art/README.md", "to": "art.html" }
+  ]
+}

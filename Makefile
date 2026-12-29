@@ -40,8 +40,17 @@ test: $(ROM) site/report/data.js
 	python3 tests/test_how.py
 	python3 tests/test_game.py
 
+# The things to print, and the pages made from the documents. Needs Pillow, Node, pandoc, Chrome, pdftoppm and the
+# studio's landing-kit beside this folder.
+site: site/report/data.js
+	node tests/test_report.mjs
+	python3 tools/poster.py site/print
+	python3 tools/compose_print.py site/print
+	node ../landing-kit/pages.mjs
+	node ../landing-kit/pages.mjs check
+
 clean:
 	rm -rf build
 
-.PHONY: all test clean
+.PHONY: all test site clean
 .DELETE_ON_ERROR:

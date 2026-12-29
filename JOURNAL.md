@@ -52,3 +52,11 @@
 - The other machines have a choice on the title, so this one has too: poke the sand yourself, or let the jerboa do it. It waits for you to think of a question first. One tap wakes it.
 - Down is how it works, on one page, as on the others, and a code for the manual behind it. The manual is not written yet, so the code has nowhere to go.
 - The first screen used to be a chart that anybody walking past could watch. That is gone. RESET goes to the title now, and so does two minutes of nobody poking anything.
+
+**A manual, a box, labels and a poster, 2026-12-29.** Michael asked for all four, with a book to follow.
+
+- **The manual** answers the questions he asked while it was being made: why right to left, why the first figure, and what is turned round. (Nothing is.) Right to left is only a habit, kept from the Arabic, and the source says so.
+- **What turned up in the history.** Dante mentions geomancers watching for Great Fortune before dawn. Chaucer puts The Girl and Red over the head of Mars. Somebody made an instrument in 1241 or 1242 that came up with the dots by turning dials, so the jerboa is not the first to be given the job. And the story of how it began has somebody drawing in the sand because he was bored.
+- **The box** has the jerboa under a crescent moon. The first twelve paintings came out as dalmatians. The words had asked for a black and white tail, and it spread.
+- **The poster** has all sixteen figures and how to do it with a pencil.
+- The manual needed a good example, so sixteen numbers of marks were picked that gave one. It is a real chart from the cartridge, and the page says what was asked.

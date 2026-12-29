@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{plainTitle}} · SABLON for the Atari 2600</title>
+<meta name="description" content="{{description}}">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body class="page-{{name}}" style="--light: #f0c896; --dark: #41241a">
+<nav class="bar">
+  <a class="brand" href="./">SABLON</a>
+  <a href="report.html">Readings</a>
+  <a href="manual.html">Manual</a>
+  <a href="print.html">Print</a>
+  <a href="ai-use.html">How made</a>
+</nav>
+<div class="doc-head">
+  <h1>{{title}}</h1>
+  {{pdf}}
+</div>
+<main class="doc-wrap{{tocClass}}">
+  {{toc}}
+  <article class="doc">
+{{content}}
+  </article>
+</main>
+<footer>
+  <p>It is for fun. There is no scientific evidence that it tells you anything, and nothing here predicts anything.</p>
+  <p>SABLON is made by <a href="https://2600.retroverse.studio/">RetroVerse Studios</a> with the help of generative AI models: <a href="ai-use.html">how</a>. This page is made from <code>{{from}}</code> in the <a href="{{repo}}">repository</a>.</p>
+  <p>Not made or endorsed by Atari.</p>
+</footer>
+</body>
+</html>

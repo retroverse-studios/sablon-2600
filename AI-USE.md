@@ -1,18 +1,20 @@
 # How AI was used
 
-SABLON is made with the help of generative AI models. This page says what they did, what I did, and how the work is checked. It covers the work up to 2026-12-29: a brief, a page, and the cartridge from the title to the reading.
+SABLON is made with the help of generative AI models. This page says what they did, what I did, and how the work is checked. It covers the work up to 2026-12-29: a brief, a page, the cartridge from the title to the reading, the manual, and the things to print.
 
 ## What generative AI models did
 
 - **The brief.** Looked up the history, suggested the name and how it could work on the console, and wrote [`BRIEF.md`](BRIEF.md).
 - **The cartridge so far.** Wrote the program, the tables, the 56 readings and other words on the screen, the sounds and the tests. Drew the title picture, the jerboa on its dune, as shapes in a program.
 - **The QR code and the page it opens.** Wrote the program that draws the code, which came from the other Fortune Machines, and the report page with its words and its tests.
+- **The manual.** Looked up the history and wrote it.
+- **The box, the labels and the poster.** An image model painted the picture for the box and the labels, and [`art/README.md`](art/README.md) has the words it was given. A language model wrote those words, picked the picture from 20, and wrote the programs that do the lettering and draw the poster.
 - **The front page.** Wrote the words, the HTML, the styles and the script. An image model painted the cabinet and the dust sheets, from descriptions that a language model wrote.
 - **The documents.** Wrote the README, the journal and this page.
 
 ## What I did
 
-I asked what could follow NUMERON, ASTRON and ARCANON. When this one was suggested I asked for a brief, and I agreed to the name. I asked for every one to work on the Atari 2600. I chose this one to be built next, from three that were waiting. I tried the first chart, found it too fast, and suggested that fire should stop it and the stick go back and forward.
+I asked what could follow NUMERON, ASTRON and ARCANON. When this one was suggested I asked for a brief, and I agreed to the name. I asked for every one to work on the Atari 2600. I chose this one to be built next, from three that were waiting. I tried the first chart, found it too fast, and suggested that fire should stop it and the stick go back and forward. I asked for a line between the figures in the sand, and I saw that the words about the second four figures were wrong. I asked why the Judge is added to the first figure, why it all goes from right to left, and for the history to be in the manual. I asked for the box art, the label and the poster.
 
 I have followed the Atari 2600 scene for years and I am not an expert on this machine. The people who worked out how to program it are.
 

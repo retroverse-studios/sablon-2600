@@ -4,11 +4,11 @@ A geomancy toy for the Atari 2600. Tap some marks in the sand without counting t
 
 **[Its page](https://sablon-2600.retroverse.studio/)**, where the machine is still under a dust sheet.
 
-**Status, 2026-12-29:** it can be built and played, from the title to a whole reading. You poke sixteen rows of marks in the sand, and the console makes four figures of them, makes four more by stacking their rows, adds them up in pairs, shows the Judge and reads it. A QR code takes the reading to a phone. The manual is next, so the code for it, behind the page about how it works, opens nothing yet. See the [brief](BRIEF.md) for the plan and the [journal](JOURNAL.md) for how it goes.
+**Status, 2026-12-29:** it can be built and played, from the title to a whole reading. You poke sixteen rows of marks in the sand, and the console makes four figures of them, makes four more by stacking their rows, adds them up in pairs, shows the Judge and reads it. A QR code takes the reading to a phone. There is a [manual](MANUAL.md), and [a poster, a box and labels to print](https://sablon-2600.retroverse.studio/print.html). A page that plays it and a book for beginners are still to come. See the [brief](BRIEF.md) for the plan and the [journal](JOURNAL.md) for how it goes.
 
 ## Building it
 
-`make` builds `build/sablon.bin`, which needs dasm and Python. `make test` checks it, and needs Node for the report page. It is a 3E cartridge, and an emulator may have to be told so: `stella -bs 3E build/sablon.bin`.
+`make` builds `build/sablon.bin`, which needs dasm and Python. `make test` checks it, and needs Node for the report page. `make site` makes the things to print and the document pages. It is a 3E cartridge, and an emulator may have to be told so: `stella -bs 3E build/sablon.bin`.
 
 ## Playing it
 
@@ -43,7 +43,7 @@ SABLON is one of the Fortune Machines, with [NUMERON](https://github.com/retrove
 
 ## The page
 
-`site/report.html` and `site/report/` are the page for readings, made here. `site/index.html` is written by `tools/soon.py` in [fortune-machines](https://github.com/retroverse-studios/fortune-machines), so change it there.
+`site/report.html` and `site/report/` are the page for readings, and `site/print.html` is the page of things to print. The manual, the journal and the other documents are made into pages from their markdown by the studio's landing-kit. `site/index.html` is written by `tools/soon.py` in [fortune-machines](https://github.com/retroverse-studios/fortune-machines), so change it there.
 
 ## Who made this, and how
 
@@ -51,4 +51,4 @@ SABLON is made with the help of generative AI models, under the direction of Mic
 
 ## Licence
 
-MIT. See [`LICENSE`](LICENSE).
+The code and the cartridge are under the MIT licence ([`LICENSE`](LICENSE)). The words, pictures, documents and things to print are under CC BY-NC-SA 4.0 ([`LICENSE-DOCS`](LICENSE-DOCS)).

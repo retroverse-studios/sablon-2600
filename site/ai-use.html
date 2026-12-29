@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How AI was used · SABLON for the Atari 2600</title>
+<meta name="description" content="SABLON is made with the help of generative AI models. This page says what they did, what I did, and how the work is checked. It covers the work up to 2026-12-29: a brief, a page, the cartridge…">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body class="page-ai-use" style="--light: #f0c896; --dark: #41241a">
+<nav class="bar">
+  <a class="brand" href="./">SABLON</a>
+  <a href="report.html">Readings</a>
+  <a href="manual.html">Manual</a>
+  <a href="print.html">Print</a>
+  <a href="ai-use.html">How made</a>
+</nav>
+<div class="doc-head">
+  <h1>How AI was used</h1>
+  
+</div>
+<main class="doc-wrap">
+  
+  <article class="doc">
+<p>SABLON is made with the help of generative AI models. This page says what they did, what I did, and how the work is checked. It covers the work up to 2026-12-29: a brief, a page, the cartridge from the title to the reading, the manual, and the things to print.</p>
+<h2 id="what-generative-ai-models-did">What generative AI models did</h2>
+<ul>
+<li><strong>The brief.</strong> Looked up the history, suggested the name and how it could work on the console, and wrote <a href="brief.html"><code>BRIEF.md</code></a>.</li>
+<li><strong>The cartridge so far.</strong> Wrote the program, the tables, the 56 readings and other words on the screen, the sounds and the tests. Drew the title picture, the jerboa on its dune, as shapes in a program.</li>
+<li><strong>The QR code and the page it opens.</strong> Wrote the program that draws the code, which came from the other Fortune Machines, and the report page with its words and its tests.</li>
+<li><strong>The manual.</strong> Looked up the history and wrote it.</li>
+<li><strong>The box, the labels and the poster.</strong> An image model painted the picture for the box and the labels, and <a href="art.html"><code>art/README.md</code></a> has the words it was given. A language model wrote those words, picked the picture from 20, and wrote the programs that do the lettering and draw the poster.</li>
+<li><strong>The front page.</strong> Wrote the words, the HTML, the styles and the script. An image model painted the cabinet and the dust sheets, from descriptions that a language model wrote.</li>
+<li><strong>The documents.</strong> Wrote the README, the journal and this page.</li>
+</ul>
+<h2 id="what-i-did">What I did</h2>
+<p>I asked what could follow NUMERON, ASTRON and ARCANON. When this one was suggested I asked for a brief, and I agreed to the name. I asked for every one to work on the Atari 2600. I chose this one to be built next, from three that were waiting. I tried the first chart, found it too fast, and suggested that fire should stop it and the stick go back and forward. I asked for a line between the figures in the sand, and I saw that the words about the second four figures were wrong. I asked why the Judge is added to the first figure, why it all goes from right to left, and for the history to be in the manual. I asked for the box art, the label and the poster.</p>
+<p>I have followed the Atari 2600 scene for years and I am not an expert on this machine. The people who worked out how to program it are.</p>
+<h2 id="what-ai-did-not-make">What AI did not make</h2>
+<p>The cartridge is built with <a href="https://dasm-assembler.github.io/">dasm</a>, on the 3E way of switching memory, which other people designed. The fonts on the page are Limelight, by Eben Sorkin, and Alegreya Sans, by Juan Pablo del Peral. Geomancy came to Europe from the Arab world, where it is <em>ʿilm al-raml</em>, the science of the sand. The brief lists where the facts came from.</p>
+<h2 id="how-the-work-is-checked">How the work is checked</h2>
+<ul>
+<li>I play every game in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. This one is still being built. I plan to try it on an UnoCart and a Wi-Fi cartridge too.</li>
+<li>I check the work by playing it. I do not review the code line by line; the automated checks below do that job.</li>
+<li>One program works out all 65,536 charts and finds that only eight figures can be the Judge, each from 8,192 charts. Another plays the cartridge by its joystick. It pokes chosen numbers of marks, stops the chart and steps back and forward in it, and compares the figures, every line of the picture and the words with the rules. It turns the pages of the reading, and sees all 56 readings and all nine answers. It also checks that every frame is 262 lines long. Two more compare the title and the page about how it works with their drawings, dot by dot.</li>
+<li>The QR code is compared square by square with one made by a second program, and a free decoder read it from a picture of the screen. The report page is compared with the cartridge's rules on 3,000 readings.</li>
+<li>The front page was opened by a program at four screen sizes. It lifted the sheet and looked for errors.</li>
+</ul>
+<p>Mistakes may remain. If you find one, please <a href="https://github.com/retroverse-studios/sablon-2600/issues">open an issue</a> or send a pull request.</p>
+<h2 id="the-project-history">The project history</h2>
+<p>Commits that a model helped with carry a <code>Co-Authored-By</code> line. So far that is all of them.</p>
+
+  </article>
+</main>
+<footer>
+  <p>It is for fun. There is no scientific evidence that it tells you anything, and nothing here predicts anything.</p>
+  <p>SABLON is made by <a href="https://2600.retroverse.studio/">RetroVerse Studios</a> with the help of generative AI models: <a href="ai-use.html">how</a>. This page is made from <code>AI-USE.md</code> in the <a href="https://github.com/retroverse-studios/sablon-2600">repository</a>.</p>
+  <p>Not made or endorsed by Atari.</p>
+</footer>
+</body>
+</html>

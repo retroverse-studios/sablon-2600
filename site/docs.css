@@ -1,0 +1,63 @@
+/* The bar, the manual and the other documents, and the page of things to print. The rest is in style.css, which fortune-machines writes. */
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; padding: 0.5rem var(--side); }
+.bar a { color: var(--ink); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+.bar a:hover, .bar [aria-current] { color: var(--light); }
+.bar .brand { font: 400 1.5rem/1 Limelight, serif; color: var(--light); margin-right: auto; }
+
+/* The manual and the other documents, made by landing-kit from pages/. */
+.doc-head { padding: 1.6rem var(--side); background: var(--dark); display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; justify-content: space-between; }
+.doc-head h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1; margin: 0; }
+.doc-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; align-items: start; padding: 2.2rem var(--side) 3rem; }
+.doc-wrap.has-toc { grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); }
+.toc { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; font-size: 1.1rem; line-height: 1.35; }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { margin: 0 0 0.6rem; }
+.toc a { color: var(--soft); text-decoration: none; }
+.toc a:hover { color: var(--ink); }
+.doc { max-width: 44rem; }
+.doc h2 { margin: 2.8rem 0 0.7rem; color: var(--light); }
+.doc h3 { font: 700 1.35rem/1.2 'Alegreya Sans', sans-serif; margin: 1.8rem 0 0.4rem; }
+.doc p, .doc ul, .doc ol { margin: 0 0 1rem; }
+.doc li { margin-bottom: 0.35rem; }
+.doc table { border-collapse: collapse; width: 100%; font-size: 1.12rem; margin: 1rem 0 1.4rem; display: block; overflow-x: auto; }
+.doc th, .doc td { text-align: left; padding: 0.4rem 1.1rem 0.4rem 0; border-bottom: 1px solid #4a3a2a; vertical-align: top; }
+.doc th { color: var(--soft); }
+.doc .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1rem 0 1.2rem; }
+.doc .pair img { image-rendering: pixelated; border: 2px solid var(--dark); border-radius: 8px; }
+.doc code, footer code { font: 0.88em ui-monospace, Menlo, Consolas, monospace; }
+.doc pre { background: #140b08; padding: 1rem; overflow-x: auto; }
+
+.prints { padding: 2.2rem var(--side) 0; max-width: 90rem; }
+.prints > p { max-width: 44rem; margin-bottom: 0.9rem; }
+.prints h2 { margin: 0 0 0.9rem; color: var(--light); font-size: clamp(1.9rem, 3.4vw, 2.8rem); }
+.prints ul { list-style: none; padding: 0; margin: 1.6rem 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.4rem 2.6rem; align-items: end; }
+.prints li { align-self: start; }
+.prints li img { height: 21rem; width: 100%; object-fit: contain; object-position: left bottom; margin-bottom: 0.9rem; }
+.prints li b { display: block; font: 400 1.45rem/1.15 Limelight, serif; margin-bottom: 0.3rem; }
+.prints li a { display: inline-block; padding: 0.25rem 0.6rem 0.25rem 0; }
+.page-print footer { padding-top: 3rem; }
+/* the sixteen figures in the manual */
+.doc td img { width: 56px; height: 58px; max-width: none; }
+@media (max-width: 62rem) { .prints ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 40rem) { .prints ul { grid-template-columns: minmax(0, 1fr); } .prints li img { height: auto; max-height: 24rem; } }
+@media (max-width: 30rem) { .bar { gap: 0 0.85rem; font-size: 1.05rem; } .bar .brand { font-size: 1.25rem; flex-basis: 100%; } }
+@media (max-width: 52rem) {
+  .doc-wrap.has-toc { grid-template-columns: minmax(0, 1fr); }
+  .toc { position: static; max-height: none; }
+}
+@media print {
+  :root { color-scheme: light; --ink: #2a1710; --soft: #6b5140; }
+  body { background: #fff; color: var(--ink); font-size: 11pt; }
+  a { color: inherit; }
+  .bar, .toc, .pdf, footer { display: none; }
+  .doc-head { background: none; padding: 0 0 8pt; border-bottom: 2px solid #8a4a14; }
+  h1, .doc h2 { color: #8a4a14 !important; }
+  .doc-wrap, .doc-wrap.has-toc { display: block; padding: 12pt 0 0; }
+  .doc { max-width: none; }
+  .doc table { display: table; font-size: 9.5pt; }
+  .doc .pair { max-width: 130mm; }
+  .doc td img { width: 9mm; height: 9.3mm; }
+  .doc h2, .doc h3 { break-after: avoid; }
+  #the-sixteen-figures { break-before: page; }
+  .doc .pair, .doc tr, .doc pre { break-inside: avoid; }
+}
