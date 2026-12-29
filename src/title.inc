@@ -1,6 +1,8 @@
 ; title.inc: the title screen, the kit's room 0. A jerboa on a dune, beside the marks it has made. ESPERON's, with
 ; another picture.
 ;
+; Every row of it has two colours: one for what is drawn, and one for the sky or the sand behind it.
+;
 ; Left and right choose who pokes the sand. Down is how it works. Fire sends a rainbow
 ; through the picture, and begins. There are six whole pictures, for the eye and the tail, each in a slice of its
 ; own with a copy of the kernel in front of it, in the same place: so the kernel can change slices as it runs.
@@ -11,9 +13,10 @@ TI_SAY_FRAMES = 200             ; how long a line of words stays
 TI_RAIN = 40                    ; frames after fire before the light goes
 TIP     = $F100                 ; the picture: 12 strips of 64 bytes
 
-; Over the variables that the chart and the QR code use.
-zc      = who                   ; the colour of each three rows
-tlight  = who+TI_ZONES          ; how many of them are lit, from the ground up
+; Over the variables that the chart and the QR code use, and what is free after them.
+zc      = who                   ; the colour of each zone of rows,
+zb      = zc+TI_ZONES           ; and the colour behind it
+tlight  = zb+TI_ZONES           ; how many of them are lit, from the ground up
 tmode   = tlight+1              ; 0, or frames since fire
 tsay    = tlight+2              ; the line of words
 twait   = tlight+3              ; and for how long it has been up
@@ -22,8 +25,8 @@ tlook   = tlight+5              ; and the frames it has left
 teye    = tlight+6
 ttick   = tlight+7
 tslice  = tlight+8              ; the slice of the picture
-        IF tslice >= ZPEND
-            ECHO "the title's variables run into the next ones"
+        IF tslice >= $F4
+            ECHO "the title's variables leave under 12 bytes for the stack"
             ERR
         ENDIF
 
@@ -31,12 +34,18 @@ tslice  = tlight+8              ; the slice of the picture
         SUBROUTINE
         lda tslice
         sta $3F                 ; the next picture's copy goes on from here
+        lda #$31                ; black at both edges, 8 dots wide: an HMOVE leaves the left one black on every
+        sta CTRLPF              ; other line, and against a sky it would show
+        sta PF0
         ldy #62
+        ldx .zone+62
+        lda zb,x
 .row    sta WSYNC               ; ---- the even strips. ARCANON's loop, but from the cartridge and not from RAM
-        ldx .zone,y             ; 4
-        lda zc,x                ; 8
-        sta COLUP0              ; 11
-        sta.w COLUP1            ; 15
+        sta COLUBK              ; 3
+        lda zc,x                ; 7
+        sta COLUP0              ; 10
+        sta COLUP1              ; 13
+        nop                     ; 15
         lda TIP,y               ; 19
         sta GRP0                ; 22
         lda TIP+$80,y           ; 26
@@ -59,7 +68,11 @@ tslice  = tlight+8              ; the slice of the picture
         lda TIP+$C0,y           ; 14
         sta GRP1                ; 17
         ldx TIP+$240,y          ; 21
-        jsr Return              ; 33
+        nop                     ; 23
+        nop                     ; 25
+        lda #0                  ; 27: the HM registers are left alone for 24 cycles
+        sta HMP0                ; 30
+        sta HMP1                ; 33
         bit frame               ; 36
         lda TIP+$140,y          ; 40
         sta GRP0                ; 43
@@ -68,19 +81,23 @@ tslice  = tlight+8              ; the slice of the picture
         stx GRP0                ; 53
         lda TIP+$2C0,y          ; 57
         sta GRP1                ; 60
-        lda #0                  ; 62
-        sta HMP0                ; 65
-        sta HMP1                ; 68
+        ldx .zone-1,y           ; 64: the next row's colours
+        lda zb,x                ; 68
         dey                     ; 70
         sta HMOVE               ; 73: late, so 0 is 8 dots left
         bpl .row+2              ; 76, the next line's 0
         lda #0                  ; a blank row, and then the words
+        sta COLUBK              ; 4
         sta GRP0
         sta GRP1
+        sta PF0
         sta WSYNC
+        lda #$10                ; as the kit has it
+        sta CTRLPF
         jsr Return              ; long after the HMOVE that put the sprites back
         sta HMCLR
         jmp TwoLines
+        .byte 0                 ; for the row after the last
 .zone
         include "title_zone.inc"
         IF >* != >.row
@@ -102,30 +119,33 @@ TiInit  lda rnd                 ; when fire is pressed decides the rest
         eor #$C3
         sta rnd+2
         lda #0
-        ldx #TI_ZONES+8
+        ldx #TI_ZONES*2+8
 .z      sta zc,x
         dex
         bpl .z
         sta state
         sta view
         sta loud
-        lda #$1C                ; yellow: tools/ink.py has the rule
+        lda #TI_DOES            ; white tells, and yellow is for the stick and fire: tools/ink.py has the rule
         sta ink
+        lda #TI_TELLS
+        sta ink+1
         lda #SL_MENU
         sta tslice
         ldx #0
 ; falls through
-; TiSay: line X of the changing ones, over the option.
-TiSay   lda TiInk,x
-        sta ink+1
-        lda TiSayLo,x
+; TiSay: pair X of the words. The upper one may be the choice that is made: the first two lines are those.
+TiSay   ldy TiUpper,x
+        bpl .told
+        ldy helper
+.told   lda TiSayLo,y
         sta one
-        lda TiSayHi,x
+        lda TiSayHi,y
         sta one+1
-        ldx helper
-        lda TiSayLo+TI_SAYS,x
+        ldy TiLower,x
+        lda TiSayLo,y
         sta two
-        lda TiSayHi+TI_SAYS,x
+        lda TiSayHi,y
         sta two+1
         lda #0
         sta twait
@@ -298,7 +318,10 @@ TiColours
         adc tlight
         cmp #TI_ZONES
         lda #0
+        sta zb,x
         bcc .put
+        lda TiBack,x
+        sta zb,x
         lda tmode
         beq .own
         cpx #TI_SCENE
@@ -318,16 +341,18 @@ TiColours
 .put    sta zc,x
         dex
         bpl .z
+        lda #0                  ; the edges
+        sta COLUPF
         rts
 
         include "title_say.inc"
 .n      SET 0
-TiSayLo REPEAT TI_SAYS+TI_OPTIONS
+TiSayLo REPEAT TI_LINES
         .byte <[TiWords+.n*24]
 .n      SET .n+1
         REPEND
 .n      SET 0
-TiSayHi REPEAT TI_SAYS+TI_OPTIONS
+TiSayHi REPEAT TI_LINES
         .byte >[TiWords+.n*24]
 .n      SET .n+1
         REPEND

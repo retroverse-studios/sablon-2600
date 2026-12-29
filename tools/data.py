@@ -15,22 +15,24 @@ def square(x):
     return bit, byte + 3 * (x // 20)
 
 
+# White tells you something, and it is the upper line. Yellow is what the stick and fire do, and it is the lower one.
+LOOK, STEP = "FIRE: STOP AND LOOK", "FIRE: GO ON  STICK: STEP"
 SAY = {
     "ASK": ("ASK A YES OR NO QUESTION", "FIRE: POKE SOME MARKS"),
     "WAKE": ("ASK A YES OR NO QUESTION", "FIRE: WAKE THE JERBOA"),     # after ASK: the same, if the jerboa is to do it
-    "POKE": ("FIRE: POKE SOME MARKS", "STOP, AND THE ROW ENDS"),
-    "WOKEN": ("THE JERBOA HAS IT NOW.", "NOBODY IS COUNTING."),       # and after POKE
-    "SAND": ("YOUR FOUR FIGURES", "FIRE: STOP AND LOOK"),
-    "STACK": ("STACK THE RED ROWS", "THE RIGHT ONE ON TOP"),       # a Daughter: the same row of all four Mothers
-    "STACK1": ("STACK THE YELLOW ROWS", "THE RIGHT ONE ON TOP"),
-    "STACK2": ("STACK THE BLUE ROWS", "THE RIGHT ONE ON TOP"),
-    "STACK3": ("STACK THE GREEN ROWS", "THE RIGHT ONE ON TOP"),
-    "ADD": ("ADD EACH PAIR TOGETHER", "ODD IS ONE, EVEN IS TWO"),
-    "PAUSE": ("PAUSED. FIRE: GO ON", "STICK: BACK OR FORWARD"),
-    "22": ("2 + 2 = 4", "EVEN, SO TWO DOTS"),      # the figure on the left, then the one on the right
-    "21": ("2 + 1 = 3", "ODD, SO ONE DOT"),
-    "12": ("1 + 2 = 3", "ODD, SO ONE DOT"),
-    "11": ("1 + 1 = 2", "EVEN, SO TWO DOTS"),
+    "POKE": ("STOP, AND THE ROW ENDS", "FIRE: POKE SOME MARKS"),     # after a row, the upper line is counted()
+    "WOKEN": ("NOBODY IS COUNTING.", "THE JERBOA HAS IT NOW."),       # and after POKE. There is nothing to do
+    "SAND": ("YOUR FOUR FIGURES", LOOK),
+    "STACK": ("REDS, RIGHT ON TOP", LOOK),       # a Daughter: the same row of all four Mothers
+    "STACK1": ("YELLOWS, RIGHT ON TOP", LOOK),
+    "STACK2": ("BLUES, RIGHT ON TOP", LOOK),
+    "STACK3": ("GREENS, RIGHT ON TOP", LOOK),
+    "ADD": ("ADD PAIRS: ODD 1, EVEN 2", LOOK),
+    "PAUSE": ("PAUSED.", STEP),
+    "22": ("2 + 2 = 4, EVEN: 2 DOTS", STEP),      # the figure on the left, then the one on the right
+    "21": ("2 + 1 = 3, ODD: 1 DOT", STEP),
+    "12": ("1 + 2 = 3, ODD: 1 DOT", STEP),
+    "11": ("1 + 1 = 2, EVEN: 2 DOTS", STEP),
     "SEND": ("THAT IS YOUR READING.", "< SEND TO MY PHONE >"),    # what next, in End's order
     "AGAIN": ("THAT IS YOUR READING.", "< READ IT AGAIN >"),
     "SUMS": ("THAT IS YOUR READING.", "< LOOK AT THE SUMS >"),
@@ -102,6 +104,7 @@ def main(out):
         for i, k in enumerate(SAY):
             f.write(f"SAY_{k} = {i}\n")
         pairs = list(SAY.values())
+        assert all(ink(a) == TELLS and (ink(b) != TELLS) == (k != "WOKEN") for k, (a, b) in SAY.items())
         judged = {number(k): n for k, n in S.NAMES.items() if k in S.judges()}
         for n in range(16):
             f.write(f"; judge {n}: {judged.get(n, 'never')}\n")
@@ -162,7 +165,7 @@ def main(out):
         told = [48 * list(SAY).index(k) for k in ("POKE", "WOKEN")]         # the upper lines, and then the lower ones
         for half, mark in (("Lo", "<"), ("Hi", ">")):
             f.write(f"SdTell{half}\n        .byte " + ",".join(f"{mark}(Said+{n + d})" for d in (0, 24) for n in told) + "\n")
-        f.write("SdTellInk\n" + row(ink(SAY[k][0]) for k in ("POKE", "WOKEN")))
+        f.write("SdTellInk\n" + row(ink(SAY[k][1]) for k in ("POKE", "WOKEN")))
         f.write("SdBit\n" + row(square(x)[0] for x in range(40)) + "SdByte\n" + row(square(x)[1] for x in range(40)))
         f.write("SdBottom\n" + row(S.bottom(lv, r) for lv in range(4) for r in range(4)))
         for half, mark in (("Lo", "<"), ("Hi", ">")):

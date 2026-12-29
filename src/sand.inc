@@ -84,9 +84,9 @@ Poke    lda row                 ; the first of all: how a row ends, instead of t
         lda SdTellHi+2,x
         sta two+1
         lda SdTellInk,x
-        sta ink+1
-        lda #$0E
         sta ink
+        lda #$0E
+        sta ink+1
         lda #4
         sta whalf
 .told   lda #0
@@ -188,17 +188,12 @@ Join    jsr None
         jsr MidOut
         ldx marks
         lda SdSayLo-1,x
-        sta two
+        sta one                 ; the upper line, which is white already
         lda SdSayHi-1,x
-        sta two+1
-        lda #$0E
-        sta ink
-        lda whalf               ; the upper line may still be on its way
-        cmp #2
-        bcs .words
-        lda #2
+        sta one+1
+        lda #4
         sta whalf
-.words  ldx #8
+        ldx #8
 ; falls through
 Hurry   lda helper              ; the stick is to the right, or the jerboa has it: on to beat X
         bne .skip

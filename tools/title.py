@@ -3,7 +3,8 @@
     python3 tools/title.py OUTDIR               the pictures, their colours and the words, for src/title.inc
     python3 tools/title.py OUT.png [SCALE]      a look at every picture, in its colours
 
-96 dots by 63 rows, and then the kit's two lines of words. Every three rows have a colour, HUE.
+96 dots by 63 rows, and then the kit's two lines of words. The rows are in 22 zones, ZONE. Each has a colour for the
+drawing, HUE, and one for what is behind it, BACK: the evening sky, and the sand.
 The drawing is smooth shapes, eight times too big and then made smaller, with the fine points put in dot by dot.
 """
 import math, os, sys
@@ -76,15 +77,12 @@ def draw(eyes="open", tail=0, twinkle=0):
         dots(ex, 26, ".-----. ------- ------- ------- ------- .-----.")
         at = 1 if eyes == "open" else 4         # the light in it, which says where it looks
         dots(ex + at, 27, "## ##")
-    for x in range(W):                          # the sand, with ripples but for a smooth place on the left
-        top = dune(x)
-        for y in range(46, H):
-            if y >= top:
-                ripple = x > 44 and y > top + 2 and (y - top + 1.1 * math.sin(x / 7 + y / 3)) % 4.6 < 1.05
-                px[x, y] = 0 if ripple else 255
-    for r, one in enumerate((0, 1, 1, 0)):      # and there, a figure: two marks, one, one, and two
+    for x in range(W):                          # the top of the dune. Under it the sand is the colour behind
+        for y in range(46, SAND):
+            px[x, y] = 255 * (y >= dune(x)) or px[x, y]
+    for r, one in enumerate((0, 1, 1, 0)):      # and there, a figure: two marks, one, one, and two, in the game's colours
         for x in ([17] if one else [8, 26]):
-            dots(x, 51 + r * 3, "-------- --------")
+            dots(x, SAND + r * 3, "######## ########")
     for x, y in ((36, 21), (90, 18), (32, 34), (5, 39), (45, 41)):
         dots(x, y, ".#. ### .#." if (x + twinkle) % 3 else "... .#. ...")
     return out
@@ -99,10 +97,17 @@ LETTERS = {                                     # 13 by 12. S, O and N are ESPER
     "N": "###.......### ####......### #####.....### ######....### ###.###...### ###..###..### ###...###.### ###....###### ###.....##### ###......#### ###.......### ###.......###",
 }
 NAME, NAME_ROW = "SABLON", 2
-HUE = [0x1E, 0x1E, 0x1C, 0x2C, 0x2A, 0x3E, 0x3E, 0x3C, 0x3C, 0x3C, 0x3A, 0x3A, 0x3A, 0x38, 0x38, 0x38, 0x2A, 0x2A, 0x28, 0x28, 0x26]
-SCENE = 5                                       # the first colour under the name: after fire a rainbow runs through these
-SAY = ["FIRE: BEGIN", "DOWN: HOW IT WORKS", "THE JERBOA LOST COUNT.", "LEFT, RIGHT: CHOOSE", "ODD OR EVEN, IT SAYS."]
-OPTIONS = ["< YOU POKE THE SAND >", "< THE JERBOA DOES IT >"]
+SAND = 51                                       # the row where the picture is all sand
+ZONE = [0] * 4 + [1] * 2 + [2] * 2 + [3] * 2 + [4] * 2 + [5] * 3 + [6] * 3 + [7 + i // 3 for i in range(45)]
+HUE = [0x1E, 0x1C, 0x2C, 0x3C, 0x4A, 0x5A]      # the name, like the end of a sunset
+HUE += [0x1E, 0x1E, 0x2E, 0x2E, 0x2C, 0x2C, 0x2A, 0x3A, 0x3A, 0x38, 0x38, 0x28]        # the moon and the jerboa
+HUE += [0x4A, 0x1E, 0x9C, 0xCC]                 # the marks, in the colours of the four rows of a figure
+BACK = [0] * 6 + [0x80] * 3 + [0x70] * 3 + [0x60] * 3 + [0x50] * 3 + [0x24] * 2 + [0x22] * 2
+SCENE = 6                                       # the first zone under the name: after fire a rainbow runs through these
+# The two lines of words: white tells, over yellow for what the stick and fire do. OPTION is the choice that is made.
+OPTIONS = ["YOU POKE THE SAND", "THE JERBOA DOES IT"]
+OPTION = None
+SAY = [(OPTION, "FIRE: BEGIN"), (OPTION, "LEFT, RIGHT: CHANGE"), ("THE JERBOA LOST COUNT.", "DOWN: HOW IT WORKS"), ("ODD OR EVEN, IT SAYS.", "FIRE: BEGIN")]
 EYES = ("open", "shut", "aside")                # picture = eyes + 3 when the tail is down
 LOOKS = [(0, 150), (1, 7), (0, 90), (2, 70), (0, 40), (1, 6), (0, 9), (1, 6), (0, 120), (2, 45)]
 
@@ -119,8 +124,10 @@ def picture(n):
 
 def main(out):
     from data import line, quoted, row
-    from ink import does, ink
-    assert all(map(does, OPTIONS))
+    from ink import DOES, TELLS, does
+    assert len(ZONE) == H and len(HUE) == len(BACK) == max(ZONE) + 1
+    lines = OPTIONS + sorted({t for two in SAY for t in two if t})
+    assert not any(map(does, OPTIONS)) and all(does(b) and not (a and does(a)) for a, b in SAY)
     head = "; Made by tools/title.py. Do not edit.\n"
 
     def table(name, vals):
@@ -130,10 +137,11 @@ def main(out):
         with open(os.path.join(out, f"title_pic{n}.inc"), "w") as f:
             f.write(head + "".join(table("", [sum(v << (7 - i) for i, v in enumerate(r[k:k + 8])) for r in reversed(g)] + [0]) for k in range(0, W, 8)))
     with open(os.path.join(out, "title_zone.inc"), "w") as f:
-        f.write(head + f"TI_ZONES = {len(HUE)}\nTI_SCENE = {SCENE}\n" + table("", [y // 3 for y in reversed(range(H))]))
+        f.write(head + f"TI_ZONES = {len(HUE)}\nTI_SCENE = {SCENE}\n" + table("", ZONE[::-1]))
     with open(os.path.join(out, "title_say.inc"), "w") as f:
-        f.write(head + f"TI_SAYS = {len(SAY)}\nTI_OPTIONS = {len(OPTIONS)}\nTI_LOOKS = {len(LOOKS)}\n" + table("TiHue", HUE) + table("TiLook", [a for a, _ in LOOKS])
-                + table("TiLong", [b for _, b in LOOKS]) + table("TiInk", [ink(t) for t in SAY]) + "TiWords\n" + "".join(f"        .byte {quoted(line(t))} ; {t}\n" for t in SAY + OPTIONS))
+        f.write(head + f"TI_SAYS = {len(SAY)}\nTI_LINES = {len(lines)}\nTI_TELLS = ${TELLS:02X}\nTI_DOES = ${DOES:02X}\nTI_LOOKS = {len(LOOKS)}\n" + table("TiHue", HUE) + table("TiBack", BACK) + table("TiLook", [a for a, _ in LOOKS])
+                + table("TiLong", [b for _, b in LOOKS]) + table("TiUpper", [lines.index(a) if a else 0xFF for a, _ in SAY])
+                + table("TiLower", [lines.index(b) for _, b in SAY]) + "TiWords\n" + "".join(f"        .byte {quoted(line(t))} ; {t}\n" for t in lines))
 
 
 def look(path, scale=3):
@@ -142,8 +150,7 @@ def look(path, scale=3):
     for n in range(6):
         for y, row in enumerate(picture(n)):
             for x, v in enumerate(row):
-                if v:
-                    im.putpixel((n % 3 * 100 + x, n // 3 * 70 + y), rgb(HUE[y // 3]))
+                im.putpixel((n % 3 * 100 + x, n // 3 * 70 + y), rgb((HUE if v else BACK)[ZONE[y]]))
     im.resize((int(im.width * 1.71 * scale), im.height * 2 * scale), 0).save(path)
 
 

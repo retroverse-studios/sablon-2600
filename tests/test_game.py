@@ -277,12 +277,12 @@ def poke(g, rng, bad, mothers):
         done.append(marks)
         if n == 0:
             g.until(g.settled)
-            if g.said()[0] != data.SAY["POKE"][0]:
+            if g.said()[1] != data.SAY["POKE"][1]:
                 bad.append(f"after a row: {g.said()}")
         g.until(g.settled)
         if n in (0, 5, 10, 15) and g.drawn() != sand(done):
             bad.append(f"the sand after {done}")
-        if g.said()[1] != data.counted(marks):
+        if g.said()[0] != data.counted(marks):
             bad.append(f"{marks} marks: {g.said()}")
 
 
@@ -420,7 +420,7 @@ def play(seed):
         g.press(fire=True)
         g.until(lambda: g.z("row") == 1)
         g.until(g.settled)
-        if g.said()[0] != data.SAY["WOKEN"][0]:
+        if g.said()[1] != data.SAY["WOKEN"][1]:
             bad.append(f"the jerboa, woken: {g.said()}")
     for _ in range(4000):
         g.frame("" if jerboa else "R")

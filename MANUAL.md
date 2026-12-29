@@ -7,7 +7,7 @@ The sums are exact, and you can check every one. The meanings are the usual ones
 ## Switch it on
 
 <div class="pair">
-<img src="site/img/m-title.png" alt="The title screen: SABLON over a jerboa sitting on a dune, with a crescent moon, stars and a few marks in the sand, and the words FIRE: BEGIN and YOU POKE THE SAND">
+<img src="site/img/m-title.png" alt="The title screen: SABLON in the colours of a sunset, over a jerboa sitting on a dune at dusk, with a crescent moon, stars and a few coloured marks in the sand. YOU POKE THE SAND. FIRE: BEGIN">
 <img src="site/img/m-ask.png" alt="An empty black screen with one white mark in the top right corner, and ASK A YES OR NO QUESTION. FIRE: POKE SOME MARKS">
 </div>
 
@@ -30,7 +30,7 @@ Plug a joystick into the left port and turn the console on. A jerboa is sitting 
 
 On the title, SELECT moves to the other choice and RESET begins, as fire does.
 
-**The colours of the words.** White tells you something. Yellow is something to do with the stick or fire. Each of the four figures that are read has a colour of its own, which is in the table further down.
+**The colours of the words.** The upper line is white, and tells you something. The lower one is yellow, and says what the stick or fire will do. Once the jerboa is poking the sand there is nothing for you to do, so both are white. Each of the four figures that are read has a colour of its own, which is in the table further down.
 
 **In a hurry?** Push down on the title. One page says what you do, what the cartridge does with it, and what the answer is for. Push down again and it draws a QR code. Point a phone at it, and this manual opens there. Fire goes back.
 
@@ -43,7 +43,7 @@ On the title, SELECT moves to the other choice and RESET begins, as fire does.
 
 <div class="pair">
 <img src="site/img/m-sand.png" alt="Rows of marks at the right of the screen, some of them joined in twos, and at the left the figure they are making, a row of one or two dots for each. FIVE MARKS, ODD: ONE DOT">
-<img src="site/img/m-stack.png" alt="Five figures along the top. White dots are moving up from the rows below to build the fifth. STACK THE RED ROWS, THE RIGHT ONE ON TOP">
+<img src="site/img/m-stack.png" alt="Five figures along the top. White dots are moving up from the rows below to build the fifth. REDS, RIGHT ON TOP. FIRE: STOP AND LOOK">
 </div>
 
 Think of a question that a yes or a no would answer. There is nowhere to type it, so nobody else has to know.
@@ -57,7 +57,7 @@ Try not to count. Nobody will stop you if you do, but then it is your answer and
 ## Watch it add up
 
 <div class="pair">
-<img src="site/img/m-sum.png" alt="The chart half built, with two dots in white, and 1 + 1 = 2. EVEN, SO TWO DOTS">
+<img src="site/img/m-sum.png" alt="The chart half built, with two dots in white, and 1 + 1 = 2, EVEN: 2 DOTS. FIRE: GO ON, STICK: STEP">
 <img src="site/img/m-judge.png" alt="The whole chart: eight figures, then four, two and one, with JUDGE: LESSER FORTUNE">
 </div>
 
