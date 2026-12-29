@@ -60,3 +60,5 @@
 - **The box** has the jerboa under a crescent moon. The first twelve paintings came out as dalmatians. The words had asked for a black and white tail, and it spread.
 - **The poster** has all sixteen figures and how to do it with a pencil.
 - The manual needed a good example, so sixteen numbers of marks were picked that gave one. It is a real chart from the cartridge, and the page says what was asked.
+
+**The sheet comes off, 2026-12-29.** Michael said yes to a page that plays it, like the other five have, and asked if there would be a beginner's book for this one too. There will. The cabinet is lit, the page has buttons for the stick and fire, and all sixteen figures are laid out on it.

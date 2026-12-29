@@ -25,6 +25,8 @@ You make four figures. Everything else is worked out from them, by adding, until
 - The link is four letters and numbers. *2026-12-29:* it is 11 digits after the #, scrambled as on the other machines: three by chance, and two for each of the four figures.
 - Size: a guess of 8K to 16K, not measured. The smallest after biorhythms. *2026-12-29:* the first screen fills under 4K, in a 32K cartridge (about 5K with the sand, and 11K with the readings), the least that the shared kit's tools take.
 
+- A page that plays it in a browser. **Built,** 2026-12-29, when Michael said its dust sheet could come off.
+
 ## The big one, *proposed*
 
 A tray of sand you draw in with a finger. The shield explained a step at a time, as a lesson in odd and even. The figures with their Arabic and Latin names.

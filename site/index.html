@@ -1,6 +1,5 @@
 <!doctype html>
 <html lang="en">
-<!-- Written by tools/soon.py in github.com/retroverse-studios/fortune-machines -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,28 +15,92 @@
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="docs.css">
 <script>if (/^#\d{11}$/.test(location.hash)) location.replace("report.html" + location.hash);</script>
 </head>
 <body style="--light: #f0c896; --dark: #41241a">
+<nav class="bar">
+  <a class="brand" href="./">SABLON</a>
+  <a href="./#play">Play</a>
+  <a href="report.html">Readings</a>
+  <a href="manual.html">Manual</a>
+  <a href="print.html">Print</a>
+  <a href="ai-use.html">How made</a>
+</nav>
 <header>
   <div class="words">
     <p class="kind">A geomancy toy for the Atari 2600</p>
     <h1>SABLON</h1>
     <p class="line">Tap some marks in the sand without counting them. Odd makes one dot and even makes two. Four rows of dots make a figure.</p>
-    <p class="state">It gives a whole reading now, and this page opens when it is finished. Its <a href="manual.html">manual</a> and <a href="print.html">things to print</a> are ready: a poster of the figures, a box and labels.</p>
-    <p class="act"><button class="go" id="lift" type="button" aria-pressed="false">Lift the sheet</button><a href="journal.html">Watch it being made</a><a href="report.html">Readings</a></p>
+    <p class="state">Ask it something. It answers yes, no or something in between, and shows its working.</p>
+    <p class="act"><a class="go" href="#play">Poke the sand</a><a href="manual.html">Read the manual</a></p>
   </div>
-  <div class="stand" id="stand"><img class="under" src="img/sablon.webp" width="520" height="1090" alt="Painting: an old penny arcade machine, lit from inside"><img class="sheet" src="img/sheet.webp" width="520" height="1090" alt=""></div>
+  <div class="stand" id="stand"><img src="img/sablon.webp" width="520" height="1090" alt="Painting: an old penny arcade machine, lit from inside"></div>
 </header>
 <main>
+  <section class="play" id="play">
+    <div class="screen" id="screen" tabindex="0" role="application" aria-label="The cartridge's screen. The arrow keys are the stick and Space is the button. Tap Space to poke marks in the sand.">
+      <canvas id="tv"></canvas>
+      <div class="cover" id="cover"><button class="go" id="power" type="button">Switch on</button><p id="status" role="status"></p></div>
+    </div>
+    <div>
+      <h2>Poke the sand</h2>
+      <ol>
+        <li>Left and right on the title choose who does the poking, you or the jerboa. Down says how it works. Press the button to begin.</li>
+        <li>Think of a question that a yes or a no would answer. Tap the button a few times without counting, then stop, and the row ends by itself.</li>
+        <li>Do that for sixteen rows, or hold right to have them done for you. They make four figures.</li>
+        <li>Watch the figures add up. The button stops the sums, and left and right go back and on, a step at a time.</li>
+        <li>At the Judge, press for the reading. The last page has your answer.</li>
+      </ol>
+      <p class="act"><button class="fire" id="fire" type="button" disabled>Tap, or press</button><span class="stick"><button id="left" type="button" aria-label="Left" disabled>◀</button><button id="down" type="button" aria-label="Down" disabled>▼</button><button id="up" type="button" aria-label="Up" disabled>▲</button><button id="right" type="button" aria-label="Right" disabled>▶</button></span><button id="reset" type="button" disabled>Back to the title</button><button id="sound" type="button">Sound on</button></p>
+      <p class="small">On a keyboard, the button is Space and the arrow keys are the stick. It runs in an Atari 2600 emulator in your browser.</p>
+      <p class="small"><a href="sablon.bin" download>Download the cartridge file</a> for Stella or a flash cartridge. It is a 32K cartridge of the kind called 3E, and some flash cartridges want the file’s name to end in .3e.</p>
+    </div>
+  </section>
+  <section class="deck">
+    <h2>Sixteen figures</h2>
+    <p>Four rows, and one dot or two in each. That makes sixteen, and there are no others. <a href="manual.html#the-sixteen-figures">The manual says what each one means</a>.</p>
+    <ul>
+      <li><img src="img/fig-1111.svg" width="56" height="58" alt="" loading="lazy">The Road<i>Via</i></li>
+      <li><img src="img/fig-2222.svg" width="56" height="58" alt="" loading="lazy">The People<i>Populus</i></li>
+      <li><img src="img/fig-1221.svg" width="56" height="58" alt="" loading="lazy">The Prison<i>Carcer</i></li>
+      <li><img src="img/fig-2112.svg" width="56" height="58" alt="" loading="lazy">The Meeting<i>Conjunctio</i></li>
+      <li><img src="img/fig-2211.svg" width="56" height="58" alt="" loading="lazy">Great Fortune<i>Fortuna Major</i></li>
+      <li><img src="img/fig-1122.svg" width="56" height="58" alt="" loading="lazy">Lesser Fortune<i>Fortuna Minor</i></li>
+      <li><img src="img/fig-2121.svg" width="56" height="58" alt="" loading="lazy">Gain<i>Acquisitio</i></li>
+      <li><img src="img/fig-1212.svg" width="56" height="58" alt="" loading="lazy">Loss<i>Amissio</i></li>
+      <li><img src="img/fig-1222.svg" width="56" height="58" alt="" loading="lazy">Joy<i>Laetitia</i></li>
+      <li><img src="img/fig-2221.svg" width="56" height="58" alt="" loading="lazy">Sorrow<i>Tristitia</i></li>
+      <li><img src="img/fig-1211.svg" width="56" height="58" alt="" loading="lazy">The Girl<i>Puella</i></li>
+      <li><img src="img/fig-1121.svg" width="56" height="58" alt="" loading="lazy">The Boy<i>Puer</i></li>
+      <li><img src="img/fig-2212.svg" width="56" height="58" alt="" loading="lazy">White<i>Albus</i></li>
+      <li><img src="img/fig-2122.svg" width="56" height="58" alt="" loading="lazy">Red<i>Rubeus</i></li>
+      <li><img src="img/fig-2111.svg" width="56" height="58" alt="" loading="lazy">The Dragon’s Head<i>Caput Draconis</i></li>
+      <li><img src="img/fig-1112.svg" width="56" height="58" alt="" loading="lazy">The Dragon’s Tail<i>Cauda Draconis</i></li>
+    </ul>
+  </section>
+  <section class="paper">
+    <h2>For the wall and the shelf</h2>
+    <p>The poster has all sixteen figures and how to do it with a pencil. <a href="print.html">Everything to print is on one page</a>, and it is free.</p>
+    <ul>
+      <li><img src="print/poster-small.jpg" width="700" height="990" alt="A dark brown poster of the sixteen figures in four colours, each with its name and what it means" loading="lazy"><a href="print/sablon-poster-a3.pdf">The poster, A3 (PDF)</a></li>
+      <li><img src="print/box-front-small.jpg" width="600" height="800" alt="The box: a jerboa sits on a dune under a crescent moon, among some marks in the sand, with five of the cartridge’s figures down the side" loading="lazy"><a href="print/sablon-box.pdf">The box (PDF)</a></li>
+      <li><img src="print/label-front-small.jpg" width="600" height="724" alt="The cartridge label, with the same jerboa" loading="lazy"><a href="print.html">The labels, on A4 or Letter</a></li>
+    </ul>
+  </section>
   <section class="about">
     <div><h2>Down to one</h2><p>You make four figures. The rest are worked out from them, by adding, until one is left. It is called the Judge.</p></div>
     <div><h2>Odd and even</h2><p>That is all the arithmetic there is, and a computer is made of it. Four figures make 65,536 different charts.</p></div>
-    <div><h2>The sums are real</h2><p>They can be checked on paper. The meanings belong to the tradition.</p></div>
+    <div><h2>The sums are real</h2><p>They can be checked on paper. The meanings belong to the tradition, which came to Europe from the Arab world. <a href="manual.html#where-it-comes-from">Dante knew about it</a>.</p></div>
+  </section>
+  <section class="phone">
+    <h2>Private, unless you share it</h2>
+    <p>At the end, the Atari draws a QR code if you ask for it, and your reading opens on your phone. No server gets it. The figures are in the part of the link after the #, and a browser keeps that part to itself.</p>
+    <p>Have you done one with a pencil, or on a beach? <a href="report.html#make">Put in your marks</a>, and the same page adds them up and reads them.</p>
   </section>
   <section class="kin">
     <h2>The Fortune Machines</h2>
-    <p>SABLON is one of eight, and five can be played from start to finish. They stand together in <a href="https://fortune.retroverse.studio/">the arcade</a>.</p>
+    <p>SABLON is one of eight, and six of them are switched on. They stand together in <a href="https://fortune.retroverse.studio/">the arcade</a>.</p>
     <ul>
       <li><a href="https://numeron-2600.retroverse.studio/"><img src="img/kin-numeron.webp" width="150" height="314" alt="" loading="lazy">NUMERON<span>Numbers</span></a></li>
       <li><a href="https://astron-2600.retroverse.studio/"><img src="img/kin-astron.webp" width="150" height="314" alt="" loading="lazy">ASTRON<span>The sky</span></a></li>
@@ -51,9 +114,10 @@
 </main>
 <footer>
   <p>It is for fun. There is no scientific evidence that it tells you anything, and nothing here predicts anything.</p>
-  <p>SABLON is Michael Borck’s idea, made with the help of generative AI models, the paintings here included. <a href="ai-use.html">How AI was used</a> says which parts. It is free, and <a href="https://github.com/retroverse-studios/sablon-2600">the code is open</a>.</p>
+  <p>SABLON is Michael Borck’s idea, made with the help of generative AI models, the paintings here included. <a href="ai-use.html">How AI was used</a> says which parts, <a href="art.html">the art</a> has the words behind the painting on the box, and <a href="journal.html">the journal</a> has the story so far. It is free, and <a href="https://github.com/retroverse-studios/sablon-2600">the code is open</a>.</p>
   <p>From <a href="https://2600.retroverse.studio/">RetroVerse 2600</a>. Not made or endorsed by Atari.</p>
 </footer>
-<script src="sheet.js"></script>
+<script src="player/player.js"></script>
+<script src="play.js"></script>
 </body>
 </html>

@@ -42,7 +42,8 @@ test: $(ROM) site/report/data.js
 
 # The things to print, and the pages made from the documents. Needs Pillow, Node, pandoc, Chrome, pdftoppm and the
 # studio's landing-kit beside this folder.
-site: site/report/data.js
+site: $(ROM) site/report/data.js
+	cp $(ROM) site/sablon.bin
 	node tests/test_report.mjs
 	python3 tools/poster.py site/print
 	python3 tools/compose_print.py site/print
