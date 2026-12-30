@@ -2,7 +2,7 @@
 
 A geomancy toy for the Atari 2600. Ask it something, poke some marks in the sand, and do not count them. It will tell you yes, no or something in between, and then show you its working.
 
-The sums are exact, and you can check every one. The meanings are the usual ones, in our own words, and there is no scientific evidence that any of it works. Nothing here predicts anything. It is a good way to find out what you were hoping it would say.
+**It is for fun.** The sums are exact, and you can check every one. The meanings are the usual ones, in our own words, and there is no scientific evidence that any of it works. Nothing here predicts anything. It is a good way to find out what you were hoping it would say.
 
 ## Switch it on
 
