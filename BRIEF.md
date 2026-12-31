@@ -29,6 +29,8 @@ You make four figures. Everything else is worked out from them, by adding, until
 
 ## The big one, *proposed*
 
+**Built,** 2026-12-31, in [a project of its own](https://github.com/retroverse-studios/sablon), and live at [sablon.retroverse.studio](https://sablon.retroverse.studio/). This was the plan:
+
 A tray of sand you draw in with a finger. The shield explained a step at a time, as a lesson in odd and even. The figures with their Arabic and Latin names.
 
 ## First step

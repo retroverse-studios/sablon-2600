@@ -60,6 +60,7 @@ function part(p, i) {
   return s;
 }
 function draw() {
+  $("big").href = "https://sablon.retroverse.studio/" + (shown && shown.code ? "#" + shown.code : "");
   const r = shown;
   $("report").hidden = !r;
   $("howto").hidden = !!r;

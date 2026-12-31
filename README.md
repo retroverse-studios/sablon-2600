@@ -37,6 +37,10 @@ The answer in a few words comes from an old rule about good and bad figures. A g
 
 The sums are exact, and the console does them. The meanings belong to the tradition. It is for fun: there is no scientific evidence that it tells anybody anything, and nothing here predicts anything.
 
+## The bigger one
+
+[SABLON for the web](https://sablon.retroverse.studio/) lets you tap out the marks on the page of an old book, and opens this cartridge's readings too. It is [a project of its own](https://github.com/retroverse-studios/sablon).
+
 ## The family
 
 SABLON is one of the Fortune Machines, with [NUMERON](https://github.com/retroverse-studios/numeron-2600), [ASTRON](https://github.com/retroverse-studios/astron-2600), [ARCANON](https://github.com/retroverse-studios/arcanon-2600), [HEXON](https://github.com/retroverse-studios/hexon-2600), [ESPERON](https://github.com/retroverse-studios/esperon-2600), [RUNON](https://github.com/retroverse-studios/runon-2600) and [BIORON](https://github.com/retroverse-studios/bioron-2600). All eight can be played.

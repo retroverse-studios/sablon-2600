@@ -83,3 +83,5 @@
 - "STACK THE RED ROWS / THE RIGHT ONE ON TOP" is now "REDS, RIGHT ON TOP", to fit on one line. A line holds 24 letters, and W and M count as two.
 
 **2026-12-30, for fun.** Michael wanted to be sure that people know these are for fun. The manual and the web pages said so, and the cartridge did not. He asked for it to be done the same way in all seven. Under WHAT IT IS FOR, the page behind DOWN said "A YES, A NO OR A MAYBE, FOR YOU TO ARGUE WITH." It starts with FUN. IT IS NOT SCIENCE. now. The web page has a part called "What this is", in the same words as the others, where it had one line at the foot.
+
+**The big one, 2026-12-31.** The web version is live, in [a project of its own](https://github.com/retroverse-studios/sablon). The page, the report page and the README link to it, and the report page takes an open reading along.
