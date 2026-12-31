@@ -39,7 +39,7 @@ The sums are exact, and the console does them. The meanings belong to the tradit
 
 ## The family
 
-SABLON is one of the Fortune Machines, with [NUMERON](https://github.com/retroverse-studios/numeron-2600), [ASTRON](https://github.com/retroverse-studios/astron-2600), [ARCANON](https://github.com/retroverse-studios/arcanon-2600), [HEXON](https://github.com/retroverse-studios/hexon-2600) and [ESPERON](https://github.com/retroverse-studios/esperon-2600), which can be played now. [RUNON](https://github.com/retroverse-studios/runon-2600) and [BIORON](https://github.com/retroverse-studios/bioron-2600) are planned with it.
+SABLON is one of the Fortune Machines, with [NUMERON](https://github.com/retroverse-studios/numeron-2600), [ASTRON](https://github.com/retroverse-studios/astron-2600), [ARCANON](https://github.com/retroverse-studios/arcanon-2600), [HEXON](https://github.com/retroverse-studios/hexon-2600), [ESPERON](https://github.com/retroverse-studios/esperon-2600), [RUNON](https://github.com/retroverse-studios/runon-2600) and [BIORON](https://github.com/retroverse-studios/bioron-2600). All eight can be played.
 
 ## The page
 
