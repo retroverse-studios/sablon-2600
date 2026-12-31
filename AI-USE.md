@@ -20,6 +20,10 @@ I asked what could follow NUMERON, ASTRON and ARCANON. When this one was suggest
 
 I have followed the Atari 2600 scene for years and I am not an expert on this machine. The people who worked out how to program it are.
 
+## The song
+
+*Marks in the Sand*, the song on the game's page, is not in the cartridge. Generative AI models wrote its words, from the cartridge's manual, its readings and README, and made its music and singing. Michael Borck picked it by ear from three takes. [How the song was made](https://third-voice.retroverse.studio/making-of.html) is told in the Third Voice project, which keeps a song for each game.
+
 ## What AI did not make
 
 The cartridge is built with [dasm](https://dasm-assembler.github.io/), on the 3E way of switching memory, which other people designed. On the page it runs in [6502.ts](https://github.com/6502ts/6502.ts), an emulator by Christian Speckner. The fonts on the page are Limelight, by Eben Sorkin, and Alegreya Sans, by Juan Pablo del Peral. Geomancy came to Europe from the Arab world, where it is *ʿilm al-raml*, the science of the sand. The brief lists where the facts came from.
